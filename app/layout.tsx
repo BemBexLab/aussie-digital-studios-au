@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
 import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -14,20 +13,21 @@ export const metadata: Metadata = {
   description: DEFAULT_DESCRIPTION,
 };
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const requestHeaders = await headers();
-  const isCountryBlocked = requestHeaders.get("x-country-blocked") === "1";
-
   return (
     <html lang="en">
       <body className="antialiased" suppressHydrationWarning>
-        {!isCountryBlocked && <Header />}
+        <div data-site-chrome>
+          <Header />
+        </div>
         {children}
-        {!isCountryBlocked && <Footer />}
+        <div data-site-chrome>
+          <Footer />
+        </div>
       </body>
     </html>
   );

@@ -25,6 +25,17 @@ interface ServicePageProps {
   }>;
 }
 
+export async function generateStaticParams() {
+  return services.flatMap((service) =>
+    (service.subcategory ?? []).map((subcategory) => ({
+      slug: service.slug,
+      id: subcategory.slug,
+    })),
+  );
+}
+
+export const dynamicParams = false;
+
 export async function generateMetadata({
   params,
 }: ServicePageProps): Promise<Metadata> {
