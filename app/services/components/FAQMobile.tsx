@@ -1,13 +1,6 @@
 "use client";
 
 import React from "react";
-import { Poppins } from "next/font/google";
-
-const poppins = Poppins({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-  display: "swap",
-});
 
 type FAQMobileProps = {
   service: {
@@ -48,7 +41,7 @@ export default function FAQMobile({ service }: FAQMobileProps) {
   return (
     <div className="mx-3 sm:mx-4"> {/* Compact mobile margin */}
       <div
-        className={`${poppins.className} flex flex-col items-center justify-center px-3`}
+        className="flex flex-col items-center justify-center px-3"
       >
         <h2 className="text-2xl font-semibold text-center mb-6 text-[#F5F5F5]">
           Looking for answers?

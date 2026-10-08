@@ -171,7 +171,6 @@ function ValueCard({
         backgroundImage,
         backgroundSize: "cover",
         backgroundPosition: "center",
-        backdropFilter: "blur(10px)",
       }}
     >
       <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(135deg,rgba(76,140,116,0.14),rgba(255,255,255,0.02)_55%,rgba(0,0,0,0.08))]" />

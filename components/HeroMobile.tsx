@@ -3,10 +3,9 @@ import Image from "next/image";
 
 type HeroMobileProps = {
   H: string;
-  shouldRenderVideo: boolean;
 };
 
-const HeroMobile = ({ H, shouldRenderVideo }: HeroMobileProps) => {
+const HeroMobile = ({ H }: HeroMobileProps) => {
   return (
     <div
       className="relative flex h-[42vh] w-full items-center justify-center overflow-hidden md:hidden sm:h-[50vh]"
@@ -20,26 +19,6 @@ const HeroMobile = ({ H, shouldRenderVideo }: HeroMobileProps) => {
         sizes="100vw"
         className="object-cover"
       />
-      {shouldRenderVideo ? (
-        <video
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="none"
-          controlsList="nodownload nofullscreen"
-          disablePictureInPicture
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover"
-          aria-hidden="true"
-          style={{
-            mixBlendMode: "overlay",
-            filter: "brightness(1.3) contrast(1.1)",
-          }}
-        >
-          <source src="/Clouds.mp4" type="video/mp4" />
-        </video>
-      ) : null}
-
       <div className="absolute inset-0 bg-black/10" aria-hidden="true" />
 
       {/* Content Wrapper */}

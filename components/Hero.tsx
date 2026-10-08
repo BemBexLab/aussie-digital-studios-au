@@ -4,6 +4,7 @@ import React from "react";
 import Image from "next/image";
 import { motion } from "@/lib/motion";
 import HeroMobile from "./HeroMobile";
+import DeferredCloudVideo from "./DeferredCloudVideo";
 
 type HeroProps = {
   H: string;
@@ -12,7 +13,6 @@ type HeroProps = {
 const Hero = ({ H }: HeroProps) => {
   const headingRef = React.useRef<HTMLDivElement | null>(null);
   const [isHeadingInView, setIsHeadingInView] = React.useState(false);
-  const [shouldRenderVideo, setShouldRenderVideo] = React.useState(false);
 
   React.useEffect(() => {
     const el = headingRef.current;
@@ -30,34 +30,11 @@ const Hero = ({ H }: HeroProps) => {
     return () => obs.disconnect();
   }, []);
 
-  React.useEffect(() => {
-    if (typeof window === "undefined") {
-      return;
-    }
-
-    const reducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-
-    if (reducedMotion) {
-      return;
-    }
-
-    const enableVideo = () => setShouldRenderVideo(true);
-
-    if ("requestIdleCallback" in window) {
-      const idleId = window.requestIdleCallback(enableVideo, { timeout: 1200 });
-      return () => window.cancelIdleCallback(idleId);
-    }
-
-    const timeoutId = setTimeout(enableVideo, 300);
-    return () => clearTimeout(timeoutId);
-  }, []);
   return (
     <>
       {/* Mobile View */}
       <div className="md:hidden">
-        <HeroMobile H={H} shouldRenderVideo={shouldRenderVideo} />
+        <HeroMobile H={H} />
       </div>
 
       {/* Desktop View */}
@@ -74,25 +51,10 @@ const Hero = ({ H }: HeroProps) => {
         className="object-cover"
       />
       {/* Clouds Video Overlay */}
-      {shouldRenderVideo ? (
-        <video
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="none"
-          controlsList="nodownload nofullscreen"
-          disablePictureInPicture
-          className="absolute inset-0 w-full h-full object-cover hero-video-overlay pointer-events-none"
-          aria-hidden="true"
-          style={{
-            mixBlendMode: "overlay",
-            filter: "brightness(1.3) contrast(1.1)",
-          }}
-        >
-          <source src="/Clouds.mp4" type="video/mp4" />
-        </video>
-      ) : null}
+      <DeferredCloudVideo
+        className="hero-video-overlay"
+        style={{ mixBlendMode: "overlay", filter: "brightness(1.3) contrast(1.1)" }}
+      />
 
       {/* Content Wrapper */}
       <div ref={headingRef} className="flex flex-col items-center justify-end w-full relative z-10 px-4 pb-6">

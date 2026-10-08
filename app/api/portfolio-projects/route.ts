@@ -3,7 +3,9 @@ import {
   PORTFOLIO_REVALIDATE_SECONDS,
 } from "@/lib/portfolioProjects";
 
-export const revalidate = 300;
+// Fetch at request time; the project list already has its own shared cache.
+// This avoids making production builds depend on the external portfolio API.
+export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {

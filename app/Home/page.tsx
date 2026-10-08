@@ -1,6 +1,5 @@
 import React from "react";
 import dynamic from "next/dynamic";
-import { getPortfolioProjects } from "@/lib/portfolioProjects";
 import SectionFallback from "@/components/SectionFallback";
 import LazySection from "@/components/LazySection";
 import HomeHeroV2 from "@/components/HomeHeroV2";
@@ -40,12 +39,7 @@ const ContactUs = dynamic(() => import("./components/ContactUs"), {
   loading: () => <SectionFallback heightClassName="min-h-72" />,
 });
 
-const HomePage = async () => {
-  const initialPosts = await getPortfolioProjects().catch((error) => {
-    console.error("Failed to preload portfolio projects:", error);
-    return [];
-  });
-
+const HomePage = () => {
   return (
     <div className="overflow-hidden relative">
       <HomeHeroV2 />
@@ -62,7 +56,7 @@ const HomePage = async () => {
         height={1080}
       /> */}
       <LazySection heightClassName="min-h-96">
-        <PortfolioSection initialPosts={initialPosts} />
+        <PortfolioSection />
       </LazySection>
       <LazySection heightClassName="min-h-72">
         <WhyChooseUs />

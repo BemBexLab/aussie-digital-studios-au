@@ -6,6 +6,7 @@ const nextConfig: NextConfig = {
   reactStrictMode: false,
   experimental: {
     optimizePackageImports: [
+      "@mui/material",
       "react-icons",
     ],
   },

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import dynamic from "next/dynamic";
 import Hero from "@/components/Hero";
-import { getPortfolioProjects } from "@/lib/portfolioProjects";
 import SectionFallback from "@/components/SectionFallback";
 import { buildMetadata } from "@/lib/seo";
 
@@ -19,12 +18,7 @@ const LazyPortfolioSection = dynamic(
   }
 );
 
-const PortfolioPage = async () => {
-  const initialPosts = await getPortfolioProjects().catch((error) => {
-    console.error("Failed to preload portfolio projects:", error);
-    return [];
-  });
-
+const PortfolioPage = () => {
   return (
     <div>
       <Hero H="portfolio" />
@@ -38,7 +32,7 @@ const PortfolioPage = async () => {
           className="relative z-10 bottom-[-103px] right-0 md:block"
         />
       </div> */}
-      <LazyPortfolioSection initialPosts={initialPosts} />
+      <LazyPortfolioSection />
     </div>
   );
 };

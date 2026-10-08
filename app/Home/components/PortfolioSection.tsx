@@ -80,9 +80,10 @@ type PortfolioWallProps = {
 };
 
 type WebsiteFilter = PortfolioWebsiteSubcategory | typeof WEBSITE_FILTER_ALL;
+const EMPTY_PORTFOLIO_POSTS: PortfolioProjectPost[] = [];
 
 export default function PortfolioWall({
-  initialPosts = [],
+  initialPosts = EMPTY_PORTFOLIO_POSTS,
 }: PortfolioWallProps) {
   const hasInitialPosts = initialPosts.length > 0;
   const [posts, setPosts] = useState<PortfolioProjectPost[]>(initialPosts);
@@ -632,7 +633,7 @@ export default function PortfolioWall({
                       </div>
 
                       <div className="mt-2 flex-1 flex flex-col justify-start overflow-hidden">
-                        {primaryCategoryLabel.toLowerCase() !== "print" && (
+                        {/* {primaryCategoryLabel.toLowerCase() !== "print" && (
                           <h2
                             className="mt-2 text-base font-semibold text-[#3A6EA5] md:text-lg"
                             style={{
@@ -644,7 +645,7 @@ export default function PortfolioWall({
                           >
                             {title}
                           </h2>
-                        )}
+                        )} */}
                         <div className="flex gap-2 flex-wrap mt-1">
                           {categoryLabels.map((label) => (
                             <Tag key={`${post.id}-${label}`} label={label} />
@@ -837,11 +838,11 @@ export default function PortfolioWall({
                       </div>
 
                       <div className="mt-2 flex-1 flex flex-col justify-start overflow-hidden">
-                        {primaryCategoryLabel.toLowerCase() !== "print" && (
+                        {/* {primaryCategoryLabel.toLowerCase() !== "print" && (
                           <h3 className="mt-2 line-clamp-2 text-base font-semibold text-[#3A6EA5] sm:text-lg">
                             {title}
                           </h3>
-                        )}
+                        )} */}
                         <div className="flex gap-2 flex-wrap mt-1">
                           {categoryLabels.map((label) => (
                             <Tag key={`${post.id}-${label}`} label={label} />

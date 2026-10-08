@@ -2,14 +2,7 @@
 
 import React from "react";
 import { motion } from "@/lib/motion";
-import { Poppins } from "next/font/google";
 import FAQMobile from "./FAQMobile";
-
-const poppins = Poppins({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-  display: "swap",
-});
 
 type FAQProps = {
   service: {
@@ -58,7 +51,7 @@ export default function FAQ({ service }: FAQProps) {
       <div className="hidden sm:block">
     <div className="mx-4 sm:mx-8 md:mx-16"> {/* Responsive margin */}
       <div
-        className={`${poppins.className} max-w-screen-2xl mx-auto mt-30 flex flex-col items-center justify-center px-4 sm:px-6 md:px-16 lg:px-32`}
+        className="max-w-screen-2xl mx-auto mt-30 flex flex-col items-center justify-center px-4 sm:px-6 md:px-16 lg:px-32"
       >
         <motion.h2
           className="text-3xl font-semibold text-center text-[#F5F5F5]"

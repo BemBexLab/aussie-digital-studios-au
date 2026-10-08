@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import ThemeToggle from "@/components/ThemeToggle";
+import DeferredCloudVideo from "@/components/DeferredCloudVideo";
 
 type HeroProps = {
   H: string;
@@ -38,22 +38,10 @@ const Hero = ({ H, B }: HeroProps) => {
         backgroundColor: "#1F1F1F",
       }}
     >
-      <video
-        autoPlay
-        muted
-        loop
-        playsInline
-        preload="none"
-        controlsList="nodownload nofullscreen"
-        disablePictureInPicture
-        className="pointer-events-none absolute inset-0 h-full w-full object-cover hero-video-overlay"
-        style={{
-          mixBlendMode: "overlay",
-          filter: "brightness(1.8) contrast(1.1)",
-        }}
-      >
-        <source src="/Clouds.mp4" type="video/mp4" />
-      </video>
+      <DeferredCloudVideo
+        className="hero-video-overlay"
+        style={{ mixBlendMode: "overlay", filter: "brightness(1.8) contrast(1.1)" }}
+      />
 
       <div className="z-10 mx-auto flex min-h-[42svh] w-full max-w-6xl flex-col justify-center px-4 text-center sm:px-6 md:px-8 lg:min-h-[55vh] lg:px-10">
         {/* <div className="hidden self-end md:absolute md:right-4 md:top-4 md:block lg:right-6 lg:top-5">

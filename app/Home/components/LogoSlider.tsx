@@ -18,7 +18,7 @@ const LogoSlider = () => {
           {[...logos, ...logos, ...logos].map((logo, index) => (
             <div
               key={index}
-              className="w-[150px] h-16 flex items-center justify-center transition-transform duration-500 flex-shrink-0 md:w-[150px] md:h-16 sm:w-[100px] sm:h-[50px] pointer-events-none"
+              className="flex h-16 w-[150px] shrink-0 items-center justify-center pointer-events-none sm:h-[50px] sm:w-[100px] md:h-16 md:w-[150px]"
             >
               <Image
                 width={150}

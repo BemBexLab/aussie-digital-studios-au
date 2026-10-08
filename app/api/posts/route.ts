@@ -1,6 +1,7 @@
 import { getProjectPosts } from "@/lib/projectPosts";
 
-export const revalidate = 300;
+// The data source is remote and cached in getProjectPosts; keep builds offline.
+export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
