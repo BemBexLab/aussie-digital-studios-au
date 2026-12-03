@@ -10,20 +10,16 @@ import ServicesMobile from "./ServicesMobile";
 const services = [
   {
     title: "Web Design & Development",
-    desc: (
-      <>
-        <ul className="list-outside list-disc space-y-2 pl-5 marker:text-gray-300">
-          <li>Your website is your hardest-working employee. We make sure it actually shows up.</li>
-          <li>Built fast, built clean, built to turn visitors into customers.</li>
-          <li>Most websites sit there. Yours should be selling.</li>
-        </ul>
-      </>
-    ),
+    points: [
+      "Your website is your hardest-working employee. We make sure it actually shows up.",
+      "Built fast, built clean, built to turn visitors into customers.",
+      "Most websites sit there. Yours should be selling.",
+    ],
     icon: (
       <svg
         xmlns="http://www.w3.org/2000/svg"
-        width="28"
-        height="28"
+        width="20"
+        height="20"
         viewBox="0 0 50 50"
         fill="none"
       >
@@ -56,18 +52,16 @@ const services = [
   },
   {
     title: "Logo Design & Branding",
-    desc: (<>
-      <ul className="list-outside list-disc space-y-2 pl-5 marker:text-gray-300">
-        <li>A great brand isn't designed. It's built — deliberately, strategically, and memorably.</li>
-        <li>People forget names. They don't forget brands. Let's make yours unforgettable.</li>
-        <li>Your logo is the first thing they see. Make it count.</li>
-      </ul>
-    </>),
+    points: [
+      "A great brand isn't designed. It's built — deliberately, strategically, and memorably.",
+      "People forget names. They don't forget brands. Let's make yours unforgettable.",
+      "Your logo is the first thing they see. Make it count.",
+    ],
     icon: (
       <svg
         xmlns="http://www.w3.org/2000/svg"
-        width="28"
-        height="28"
+        width="20"
+        height="20"
         viewBox="0 0 50 50"
         fill="none"
       >
@@ -97,18 +91,16 @@ const services = [
   },
   {
     title: "Search Engine Optimization",
-    desc: (<>
-      <ul className="list-outside list-disc space-y-2 pl-5 marker:text-gray-300">
-        <li>Your customers are searching for you right now. The question is whether they're finding you or your competitor.</li>
-        <li>Page one isn't luck. It's a strategy.</li>
-        <li>Rank higher. Get found. Stay there.</li>
-      </ul>
-    </>),
+    points: [
+      "Your customers are searching for you right now. The question is whether they're finding you or your competitor.",
+      "Page one isn't luck. It's a strategy.",
+      "Rank higher. Get found. Stay there.",
+    ],
     icon: (
       <svg
         xmlns="http://www.w3.org/2000/svg"
-        width="28"
-        height="28"
+        width="20"
+        height="20"
         viewBox="0 0 50 50"
         fill="none"
       >
@@ -131,18 +123,16 @@ const services = [
   },
   {
     title: "Performance Marketing",
-    desc: (<>
-      <ul className="list-outside list-disc space-y-2 pl-5 marker:text-gray-300">
-        <li>Every dollar you spend on ads should be working. If it's not, that's a fixable problem.</li>
-        <li>Stop paying for clicks that go nowhere. We run campaigns that pay for themselves.</li>
-        <li>We don't run ads. We run campaigns that return more than they cost.</li>
-      </ul>
-    </>),
+    points: [
+      "Every dollar you spend on ads should be working. If it's not, that's a fixable problem.",
+      "Stop paying for clicks that go nowhere. We run campaigns that pay for themselves.",
+      "We don't run ads. We run campaigns that return more than they cost.",
+    ],
     icon: (
       <svg
         xmlns="http://www.w3.org/2000/svg"
-        width="28"
-        height="28"
+        width="20"
+        height="20"
         viewBox="0 0 50 50"
         fill="none"
       >
@@ -176,18 +166,16 @@ const services = [
   },
   {
     title: "Social Media Marketing",
-    desc: (<>
-      <ul className="list-outside list-disc space-y-2 pl-5 marker:text-gray-300">
-        <li>Posting without a strategy is just making noise. We build social media that actually builds your business.</li>
-        <li>Followers are fine. Customers are better. We focus on the second one.</li>
-        <li>Your audience is already on social. The question is whether they're finding you there.</li>
-      </ul>
-    </>),
+    points: [
+      "Posting without a strategy is just making noise. We build social media that actually builds your business.",
+      "Followers are fine. Customers are better. We focus on the second one.",
+      "Your audience is already on social. The question is whether they're finding you there.",
+    ],
     icon: (
       <Image
         src="/Home/Group_26.svg"
-        width={28}
-        height={28}
+        width={20}
+        height={20}
         alt="social media icon"
       />
     ),
@@ -195,18 +183,16 @@ const services = [
   },
   {
     title: "Content Marketing",
-    desc: (<>
-      <ul className="list-outside list-disc space-y-2 pl-5 marker:text-gray-300">
-        <li>Content that ranks on Google, sounds like a real person wrote it, and actually makes people buy.</li>
-        <li>Bad content gets ignored. Great content compounds. We write the second kind.</li>
-        <li>The words on your site are either working for you or against you. We make sure it's the first one.</li>
-      </ul>
-    </>),
+    points: [
+      "Content that ranks on Google, sounds like a real person wrote it, and actually makes people buy.",
+      "Bad content gets ignored. Great content compounds. We write the second kind.",
+      "The words on your site are either working for you or against you. We make sure it's the first one.",
+    ],
     icon: (
       <svg
         xmlns="http://www.w3.org/2000/svg"
-        width="28"
-        height="28"
+        width="20"
+        height="20"
         viewBox="0 0 50 50"
         fill="none"
       >
@@ -246,6 +232,9 @@ const services = [
   },
 ];
 
+const serviceIconSize = "clamp(20px, 2.604vw, 50px)";
+const serviceArrowSize = "clamp(16px, 2.083vw, 40px)";
+
 const Services = () => {
   const router = useRouter();
   const [isInView, setIsInView] = useState(false);
@@ -278,37 +267,75 @@ const Services = () => {
       {/* Desktop version - hidden on sm screens */}
       <section
         ref={sectionRef}
-        className="hidden sm:block relative w-full overflow-hidden py-20 services-bg-section"
+        className="hidden sm:block relative w-full overflow-hidden services-bg-section"
         data-services-bg
         style={{
-          backgroundImage: "url('/Home/Service.webp')",
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-          backgroundAttachment: "fixed",
+          minHeight: "clamp(386px, 49.0625vw, 942px)",
+          paddingTop: "clamp(42px, calc(3.826vw + 12.5px), 86px)",
+          paddingBottom: "clamp(24px, calc(4vw - 6.8px), 70px)",
+          backgroundImage:
+            "linear-gradient(90deg, rgba(27, 23, 15, 0.32), rgba(8, 16, 14, 0.26)), url('/Home/Service.webp')",
+          backgroundSize: "auto max(820px, 83.333vw)",
+          backgroundPosition: "center top",
         }}
       >
+        <style>{`
+          .services-card-scrollbar {
+            scrollbar-width: thin;
+            scrollbar-color: #4C8C74 transparent;
+          }
+          .services-card-scrollbar::-webkit-scrollbar {
+            width: 4px;
+          }
+          .services-card-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+          }
+          .services-card-scrollbar::-webkit-scrollbar-thumb {
+            background: #4C8C74;
+            border-radius: 9999px;
+          }
+          .services-card-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #62A78B;
+          }
+        `}</style>
+
         {/* Decorative 3D shape - top left */}
-        <div className="absolute top-12 left-12 opacity-40">
+        <div
+          className="absolute opacity-70"
+          style={{
+            top: "clamp(-132px, -6.875vw, -61px)",
+            left: 0,
+          }}
+        >
           <Image
             src="/Geometric_Shape_Silver.webp"
             alt="Decorative Shape"
-            width={120}
-            height={120}
-            className="opacity-60"
+            width={300}
+            height={320}
+            style={{
+              width: "clamp(120px, 18.75vw, 360px)",
+              height: "clamp(180px, 20.3125vw, 390px)",
+              objectFit: "fill",
+            }}
           />
         </div>
 
-        {/* Grid floor effect */}
-        <div className="absolute inset-0 bg-[linear-gradient(rgba(76,140,116,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(76,140,116,0.05)_1px,transparent_1px)] bg-[size:50px_50px]" />
-
-        <div className="relative max-w-7xl mx-auto px-4">
+        <div className="relative max-w-7xl mx-auto">
           {/* Heading */}
-          <div className="text-center mb-16">
+          <div
+            className="text-center"
+            style={{ marginBottom: "clamp(26px, 3.125vw, 60px)" }}
+          >
             <motion.p
               initial={{ opacity: 0 }}
               animate={isInView ? { opacity: 1 } : { opacity: 0 }}
               transition={{ duration: 0.8, delay: 0.2 }}
-              className="text-lg font-medium text-[#4C8C74] mb-3"
+              className="font-medium text-[#4C8C74]"
+              style={{
+                fontSize: "clamp(12px, 1.458vw, 28px)",
+                lineHeight: 1.2,
+                marginBottom: "clamp(2px, 0.625vw, 12px)",
+              }}
             >
               Our Services
             </motion.p>
@@ -316,41 +343,72 @@ const Services = () => {
               initial={{ opacity: 0 }}
               animate={isInView ? { opacity: 1 } : { opacity: 0 }}
               transition={{ duration: 0.8, delay: 0.4 }}
-              className="text-5xl font-semibold text-white"
+              className="font-semibold text-white"
+              style={{
+                fontSize: "clamp(20px, 2.604vw, 50px)",
+                lineHeight: "clamp(24px, 3.021vw, 58px)",
+              }}
             >
               What We Do
             </motion.h2>
           </div>
 
           {/* Cards Grid - 3 columns, 2 rows */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
+          <div
+            className="mx-auto grid grid-cols-3"
+            style={{
+              width: "min(1280px, 68.05vw)",
+              columnGap: "clamp(16px, 2.083vw, 40px)",
+              rowGap: "clamp(24px, 3.125vw, 60px)",
+            }}
+          >
             {services.map((service, i) => (
               <div
                 key={i}
-                className="group relative rounded-2xl border border-[#4C8C74]/20 p-6 transition-all duration-300 hover:border-[#4C8C74]/40 hover:shadow-lg hover:shadow-[#4C8C74]/10"
+                className="group relative flex flex-col overflow-hidden transition-all duration-300 hover:shadow-lg hover:shadow-[#4C8C74]/10"
                 data-service-card
                 style={{
                   backgroundImage: "url('/Home/card_dark.svg')",
-                  backgroundSize: "cover",
+                  backgroundSize: "100% 100%",
                   backgroundPosition: "center",
-                  backdropFilter: "blur(10px)",
-                  minHeight: "200px",
+                  height: "clamp(114px, 14.635vw, 281px)",
+                  borderRadius: "clamp(10px, 1.042vw, 20px)",
+                  padding: "clamp(16px, 1.875vw, 36px)",
                 }}
               >
                 {/* Icon and Arrow Container */}
-                <div className="flex justify-between items-start mb-4">
-                  <div className="p-3 rounded-lg bg-[#4C8C74]/10 border border-[#4C8C74]/20">
-                    {service.icon}
+                <div
+                  className="flex shrink-0 justify-between items-start"
+                  style={{ marginBottom: "clamp(20px, 2.604vw, 50px)" }}
+                >
+                  <div>
+                    {React.cloneElement(
+                      service.icon as React.ReactElement<{
+                        style?: React.CSSProperties;
+                      }>,
+                      {
+                        style: {
+                          width: serviceIconSize,
+                          height: serviceIconSize,
+                          display: "block",
+                        },
+                      },
+                    )}
                   </div>
 
                   {/* Arrow button */}
                   {service.route && (
                     <button
                       onClick={() => router.push(service.route)}
-                      className="w-8 h-8 flex items-center justify-center rounded-full border border-[#4C8C74]/30 bg-transparent hover:bg-[#4C8C74]/10 transition-all duration-300 hover:scale-110 arrow-icon cursor-pointer"
+                      className="flex items-center justify-center bg-transparent transition-all duration-300 hover:scale-110 arrow-icon cursor-pointer"
+                      style={{ width: serviceArrowSize, height: serviceArrowSize }}
                       aria-label={`Navigate to ${service.title}`}
                     >
-                      <BsArrowUpRightCircle size={20} className="text-white" />
+                      <BsArrowUpRightCircle
+                        size={16}
+                        className="text-white"
+                        style={{ width: "100%", height: "100%" }}
+                      />
                     </button>
                   )}
                 </div>
@@ -360,7 +418,12 @@ const Services = () => {
                   initial={{ opacity: 0 }}
                   animate={isInView ? { opacity: 1 } : { opacity: 0 }}
                   transition={{ duration: 0.6, delay: 0.2 }}
-                  className="text-lg font-semibold text-[#F5A623] mb-3 leading-tight"
+                  className="shrink-0 font-medium text-[#ffb900]"
+                  style={{
+                    fontSize: "clamp(9px, 1.146vw, 22px)",
+                    lineHeight: 1.2,
+                    marginBottom: "clamp(4px, 0.625vw, 12px)",
+                  }}
                 >
                   {service.title}
                 </motion.h3>
@@ -370,9 +433,17 @@ const Services = () => {
                   initial={{ opacity: 0 }}
                   animate={isInView ? { opacity: 1 } : { opacity: 0 }}
                   transition={{ duration: 0.6, delay: 0.3 }}
-                  className="text-sm text-gray-300 leading-relaxed"
+                  className="services-card-scrollbar min-h-0 flex-1 overflow-y-auto pr-2 text-[#b5b5b5]"
+                  style={{
+                    fontSize: "clamp(7px, 0.9375vw, 18px)",
+                    lineHeight: 1.25,
+                  }}
                 >
-                  {service.desc}
+                  <ul className="list-disc space-y-[clamp(4px,0.52vw,10px)] pl-[1.3em]">
+                    {service.points.map((point) => (
+                      <li key={point}>{point}</li>
+                    ))}
+                  </ul>
                 </motion.div>
               </div>
             ))}

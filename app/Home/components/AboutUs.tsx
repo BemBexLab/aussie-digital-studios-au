@@ -1,187 +1,95 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
-import Image from "next/image";
-import { useThemeMode } from "@/lib/useThemeMode";
+import { useEffect, useRef, useState } from "react";
 
-const AboutUs = () => {
-  const { isDarkMode } = useThemeMode();
+const openingText = "Built for Australian businesses";
+const highlightedText =
+  "tired of investing in websites that look good but fail to deliver results.";
+const closingText = "We combine web design, development, SEO, digital marketing, and branding into one cohesive strategy, aligned with your business goals from day one.";
+
+export default function AboutUs() {
+  const sectionRef = useRef<HTMLElement>(null);
   const [isInView, setIsInView] = useState(false);
-  const componentRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // Intersection Observer for animation trigger
-    const intersectionObserver = new IntersectionObserver(
+    const section = sectionRef.current;
+    if (!section) return;
+
+    const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
           setIsInView(true);
-          // Only observe once, then stop
-          intersectionObserver.unobserve(entry.target);
+          observer.unobserve(entry.target);
         }
       },
-      {
-        threshold: 0.1,
-      }
+      { threshold: 0.1 }
     );
 
-    if (componentRef.current) {
-      intersectionObserver.observe(componentRef.current);
-    }
-
-    return () => {
-      intersectionObserver.disconnect();
-    };
+    observer.observe(section);
+    return () => observer.disconnect();
   }, []);
 
-  const fullText =
-    "Built for Australian businesses tired of investing in websites that look good but fail to deliver results.\nWe combine web design, development, SEO, digital marketing, and branding into one cohesive strategy, aligned with your business goals from day one.";
-  const highlightText = "tired of investing in websites that look good but fail to deliver results.";
-
-  const renderAnimatedText = () => {
-    const elements: React.ReactNode[] = [];
-    const highlightStart = fullText.indexOf(highlightText);
-    const highlightEnd = highlightStart + highlightText.length;
-
-    let charIndex = 0;
-    const lines = fullText.split("\n");
-
-    lines.forEach((line, lineIdx) => {
-      const words = line.split(" ");
-
-      words.forEach((word, wordIdx) => {
-        const wordStart = charIndex;
-        const wordEnd = charIndex + word.length;
-
-        // Check if entire word or any part of it is in highlight section
-        const isInHighlight =
-          !(wordEnd <= highlightStart || wordStart >= highlightEnd);
-
-        const wordChars: React.ReactNode[] = [];
-
-        word.split("").forEach((char, charIdx) => {
-          wordChars.push(
-            <span
-              key={`${lineIdx}-${wordIdx}-${charIdx}`}
-              className={`${
-                isInView
-                  ? isInHighlight
-                    ? "animate-colorShiftYellow"
-                    : "animate-colorShift"
-                  : ""
-              }`}
-              style={{
-                color: "#989998",
-                animationDelay: isInView ? `${charIndex * 0.05}s` : "0s",
-              }}
-            >
-              {char}
-            </span>
-          );
-          charIndex++;
-        });
-
-        // Wrap word in a span with whitespace-nowrap to prevent breaking
-        elements.push(
-          <span
-            key={`word-${lineIdx}-${wordIdx}`}
-            className="inline-block whitespace-nowrap"
-          >
-            {wordChars}
-          </span>
-        );
-
-        // Add space after word (but not after last word in the line)
-        if (wordIdx < words.length - 1) {
-          elements.push(<span key={`space-${lineIdx}-${wordIdx}`}> </span>);
-          charIndex++; // Account for space in char count
-        }
-      });
-
-      // Add a line break between lines (but not after last line)
-      if (lineIdx < lines.length - 1) {
-        elements.push(<br key={`br-${lineIdx}`} />);
-        charIndex++; // Account for newline in char count
-      }
+  let characterIndex = 0;
+  const renderAnimatedText = (text: string, highlight = false) =>
+    text.split("").map((character) => {
+      const currentIndex = characterIndex++;
+      return (
+        <span
+          key={`${highlight ? "highlight" : "copy"}-${currentIndex}`}
+          className={
+            isInView
+              ? highlight
+                ? "about-us-highlight"
+                : "about-us-copy"
+              : ""
+          }
+          style={{
+            color: isInView ? undefined : "#989998",
+            animationDelay: isInView ? `${currentIndex * 0.05}s` : "0s",
+          }}
+        >
+          {character}
+        </span>
+      );
     });
 
-    return elements;
-  };
   return (
-    <div
-      ref={componentRef}
-      className="mb-0 pb-0 w-full flex justify-center mt-5 mb-25 overflow-hidden"
+    <section
+      ref={sectionRef}
+      aria-labelledby="about-us-heading"
+      className="w-full pt-[clamp(48px,3.61vw,69px)] pb-[clamp(48px,3.71vw,71px)]"
     >
       <style>{`
-        @keyframes colorShift {
-          0% {
-            color: #989998;
-          }
-          100% {
-            color: ${isDarkMode ? 'white' : 'black'};
-          }
+        @keyframes aboutUsColorShift {
+          from { color: #989998; }
+          to { color: #f4f4f4; }
         }
-
-        @keyframes colorShiftYellow {
-          0% {
-            color: #989998;
-          }
-          100% {
-            color: #FBBF24;
-          }
+        @keyframes aboutUsHighlightShift {
+          from { color: #989998; }
+          to { color: #ffb900; }
         }
-
-        .animate-colorShift {
-          animation: colorShift 0.6s ease-out forwards;
+        .about-us-copy {
+          animation: aboutUsColorShift 0.6s ease-out forwards;
         }
-
-        .animate-colorShiftYellow {
-          animation: colorShiftYellow 0.6s ease-out forwards;
+        .about-us-highlight {
+          animation: aboutUsHighlightShift 0.6s ease-out forwards;
         }
       `}</style>
 
-      {/* Desktop layout (md and above) */}
-      <section className="hidden md:block">
-        <div className="max-w-7xl px-3 mt-25">
-          <div className="flex flex-col md:flex-row gap-0">
-            {/* Left label */}
-            <div className="md:w-1/4">
-              <p className="text-xl font-medium text-emerald-500 whitespace-nowrap">
-                About Us
-              </p>
-            </div>
+      <div className="mx-auto grid w-[90%] max-w-[1716px] grid-cols-1 gap-5 min-[900px]:grid-cols-[25.35%_74.65%] min-[900px]:gap-0">
+        <p className="text-[clamp(18px,1.46vw,28px)] font-medium leading-[1.2] text-[#4C8C74]">
+          About Us
+        </p>
 
-            {/* Right content */}
-            <div className="md:w-3/4">
-              <h2 className="text-xl md:text-3xl lg:text-4xl font-semibold leading-snug">
-                {renderAnimatedText()}
-              </h2>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Mobile layout (below md) */}
-      <section className="md:hidden">
-        <div className="max-w-7xl px-3 mt-25">
-          <div className="flex flex-col gap-4">
-            {/* Label */}
-            <div>
-              <p className="text-sm font-medium text-emerald-500">
-                About Us
-              </p>
-            </div>
-
-            {/* Content */}
-            <div>
-              <h2 className="text-xl sm:text-2xl font-semibold leading-snug">
-                {renderAnimatedText()}
-              </h2>
-            </div>
-          </div>
-        </div>
-      </section>
-    </div>
+        <h2
+          id="about-us-heading"
+          className="max-w-full text-[clamp(30px,2.72vw,52px)] font-semibold leading-[1.2] tracking-[-0.02em]"
+        >
+          {renderAnimatedText(openingText)}
+          {renderAnimatedText(` ${highlightedText}`, true)}
+          {renderAnimatedText(` ${closingText}`)}
+        </h2>
+      </div>
+    </section>
   );
-};
-
-export default AboutUs;
+}

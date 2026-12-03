@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import React, { useState, useEffect, useRef } from "react";
+import { FiArrowUpRight } from "react-icons/fi";
 import CustomPlanMobile from "./CustomPlanMobile";
 import { useThemeMode } from "@/lib/useThemeMode";
 
@@ -23,8 +24,10 @@ const CustomPlan = ({ data }: CustomPlanProps) => {
   const { isDarkMode } = useThemeMode();
   const [hasBodyOverflow, setHasBodyOverflow] = useState(false);
   const [hasRightContentOverflow, setHasRightContentOverflow] = useState(false);
-  const defaultButtonText = "Book a consultation call to create your perfect plan";
-  const desktopPanelHeight = 300;
+  const defaultButtonText = "Book A Consultation Call To Create Your Perfect Plan";
+  const desktopPanelHeight = "clamp(276px, 20.4vw, 392px)";
+  const defaultBody =
+    "AussieDigitalStudios is a full-service digital studio built for modern, fast-growing brands. From strategy to standout design and digital execution, everything you need to build and grow your online presence lives here, powered by a creative, results-focused team.";
   const bodyContentRef = useRef<HTMLDivElement | null>(null);
   const bodyContentInnerRef = useRef<HTMLDivElement | null>(null);
   const rightContentRef = useRef<HTMLDivElement | null>(null);
@@ -86,11 +89,11 @@ const CustomPlan = ({ data }: CustomPlanProps) => {
   return (
     <>
       <CustomPlanMobile data={data} />
-      <section className="mb-15 hidden w-full justify-center px-4 sm:flex sm:px-6 lg:px-8">
-        <div className="grid w-full max-w-[1200px] grid-cols-1 items-stretch gap-4 md:gap-5 lg:grid-cols-[minmax(0,1.7fr)_minmax(340px,430px)]">
+      <section className="mx-auto mb-12 hidden w-[91%] max-w-[1720px] translate-x-0 sm:block md:translate-x-[6px] 2xl:mb-[60px] 2xl:translate-x-[2px]">
+        <div className="grid w-full grid-cols-1 items-stretch gap-[clamp(16px,1.36vw,26px)] lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
           {/* Custom Plan Content */}
           <div
-            className="flex w-full flex-col rounded-xl px-5 py-4 sm:px-6 lg:px-6"
+            className="flex w-full flex-col rounded-[clamp(14px,1.04vw,20px)] border border-[#242424] px-[clamp(26px,2.82vw,54px)] py-[clamp(28px,3vw,58px)]"
             style={
               isDarkMode
                 ? {
@@ -98,97 +101,62 @@ const CustomPlan = ({ data }: CustomPlanProps) => {
                     backgroundSize: "cover",
                     backgroundRepeat: "no-repeat",
                     backgroundPosition: "center",
-                    height: `${desktopPanelHeight}px`,
+                    height: desktopPanelHeight,
                   }
                 : {
                     backgroundColor: "#f9f1f1",
-                    height: `${desktopPanelHeight}px`,
+                    height: desktopPanelHeight,
                   }
             }
           >
-            <h2 className="text-2xl font-semibold text-white md:text-3xl lg:text-4xl">
-              {data?.heading || "Your Plan, Not Ours"}
+            <h2 className="text-[clamp(32px,2.5vw,48px)] font-semibold leading-[1.1] text-white">
+              {data?.heading || "Custom Plan"}
             </h2>
             <div
               ref={bodyContentRef}
-              className={`mt-4 w-full max-w-[720px] flex-1 min-h-0 px-1 text-sm leading-relaxed text-[#AAAAAA] sm:px-2 sm:text-base ${
+              className={`mt-[clamp(14px,1.04vw,20px)] w-full max-w-[1060px] flex-1 min-h-0 px-1 text-[clamp(14px,1.04vw,20px)] leading-[1.4] text-[#999999] ${
                 hasBodyOverflow
                   ? `overflow-y-auto pr-2 ${leftScrollbarClasses}`
                   : "overflow-hidden"
               }`}
             >
               <div ref={bodyContentInnerRef}>
-                {data?.body || (
-                  <>
-                    <ul className="space-y-3 text-sm text-[#AAAAAA] sm:text-base">
-                      <li>
-                        We don't sell packages. We sit down with you, work out
-                        what your business needs right now and where you want it
-                        to be in two years, and build a plan around that.
-                      </li>
-                      <li>
-                        For some businesses, that's a brand new website. For
-                        others, it's fixing what's already there and putting a
-                        proper SEO strategy behind it. For others, it's the whole
-                        thing, new brand, new site, new digital direction.
-                      </li>
-                      <li>
-                        Whatever it looks like for you, we'll be upfront about
-                        what it involves, what it costs, and how long it takes. No
-                        vague proposals. No hidden extras halfway through.
-                      </li>
-                    </ul>
-                  </>
-                )}
+                {data?.body || defaultBody}
               </div>
             </div>
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-4 pt-3">
+            <div className="mt-[clamp(20px,2.5vw,48px)] flex flex-wrap items-center justify-between gap-4">
               <a
                 href="/contact"
-                className="group flex min-h-[40px] w-full items-center justify-center gap-2 rounded-full bg-[#4C8C74] px-5 py-1 text-center text-sm font-light text-white transition-colors hover:bg-blue-300 sm:w-fit sm:min-w-[380px] sm:justify-start"
+                className="group inline-flex min-h-[clamp(42px,2.6vw,50px)] w-fit max-w-full items-center justify-between gap-[clamp(10px,0.9vw,17px)] rounded-full bg-[#4C8C74] pl-[clamp(18px,1.46vw,28px)] pr-2 text-[clamp(12px,0.84vw,16px)] font-normal text-white transition-colors duration-200 hover:bg-[#3E75A6]"
               >
-                <span className="max-w-[28rem]">
+                <span className="max-w-[28rem] whitespace-nowrap">
                   {data?.buttonText || defaultButtonText}
                 </span>
+                <span className="flex h-[clamp(32px,2.35vw,45px)] w-[clamp(32px,2.35vw,45px)] shrink-0 items-center justify-center rounded-full bg-black text-white">
+                  <FiArrowUpRight
+                    className="h-[58%] w-[58%] transition-transform duration-300 group-hover:rotate-45"
+                    aria-hidden="true"
+                  />
+                </span>
+              </a>
+              <div className="my-1 flex flex-row items-center justify-center self-start text-[clamp(14px,0.94vw,18px)] text-[#999999] sm:self-center">
+                <p>{data?.miniTagData ?? "SMM Plans"}</p>
                 <svg
+                  className="m-2"
                   xmlns="http://www.w3.org/2000/svg"
-                  width="28"
-                  height="28"
-                  viewBox="0 0 24 24"
+                  width="12"
+                  height="12"
+                  viewBox="0 0 12 12"
                   fill="none"
-                  className="transition-transform duration-300 group-hover:rotate-[45deg]"
                 >
-                  <circle cx="12" cy="12" r="10" fill="black" />
-                  <path
-                    d="M9 12H15M15 12L12 9M15 12L12 15"
-                    stroke="white"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    transform="rotate(-45 12 12)"
+                  <circle
+                    cx="5.89511"
+                    cy="5.89511"
+                    r="5.89511"
+                    fill="#4C8C74"
                   />
                 </svg>
-              </a>
-              {data?.miniTagData ? (
-                <div className="my-1 flex flex-row items-center justify-center self-start sm:self-center">
-                  <p className="text-[#4C8C74]">{data.miniTagData}</p>
-                  <svg
-                    className="m-2"
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="12"
-                    height="12"
-                    viewBox="0 0 12 12"
-                    fill="none"
-                  >
-                    <circle
-                      cx="5.89511"
-                      cy="5.89511"
-                      r="5.89511"
-                      fill="#4C8C74"
-                    />
-                  </svg>
-                </div>
-              ) : null}
+              </div>
             </div>
           </div>
 
@@ -197,12 +165,12 @@ const CustomPlan = ({ data }: CustomPlanProps) => {
             {data?.rightContent ? (
               <div
                 ref={rightContentRef}
-                className={`w-full rounded-xl border border-white/10 bg-[#08110e] px-5 py-5 text-[#AAAAAA] sm:px-6 lg:max-w-[430px] ${
+                className={`w-full rounded-xl border border-white/10 bg-[#08110e] px-5 py-5 text-[#AAAAAA] sm:px-6 ${
                   hasRightContentOverflow
                     ? `overflow-y-auto ${glassScrollbarClasses}`
                     : "overflow-visible"
                 }`}
-                style={{ height: `${desktopPanelHeight}px` }}
+                style={{ height: desktopPanelHeight }}
               >
                 <div ref={rightContentInnerRef} className="flow-root">
                   {data.rightContent}
@@ -210,15 +178,16 @@ const CustomPlan = ({ data }: CustomPlanProps) => {
               </div>
             ) : (
               <div
-                className="flex w-full items-center justify-center overflow-hidden rounded-xl lg:max-w-[430px]"
-                style={{ height: `${desktopPanelHeight}px` }}
+                className="flex w-full items-center justify-center overflow-hidden rounded-[clamp(14px,1.04vw,20px)]"
+                style={{ height: desktopPanelHeight }}
               >
                 <Image
                   src={data?.rightImageUrl || "/Home/performance_marketing.webp"}
                   alt={data?.rightImageAlt || "Custom Plan Illustration"}
-                  width={430}
-                  height={300}
-                  className="h-full w-full rounded-xl object-contain"
+                  width={560}
+                  height={394}
+                  sizes="(min-width: 1536px) 32vw, (min-width: 640px) 32vw, 100vw"
+                  className="h-full w-full rounded-[clamp(14px,1.04vw,20px)] object-cover"
                 />
               </div>
             )}

@@ -1,9 +1,8 @@
 "use client";
 
 import React from "react";
-import Image from "next/image";
+import { FiArrowUpRight, FiCheckCircle } from "react-icons/fi";
 import { motion } from "@/lib/motion";
-// Mobile layout merged below; removed separate PricingPlanMobile file
 
 const cardData = [
   {
@@ -422,269 +421,343 @@ const cardData = [
   },
 ];
 
-const PricingPlan = () => {
-  const wrapperRef = React.useRef<HTMLDivElement | null>(null);
-  const [isInView, setIsInView] = React.useState(false);
+type PricingFeatureListProps = {
+  features: string[];
+  listId: string;
+};
+
+type FeatureScrollbarMetrics = {
+  hasOverflow: boolean;
+  thumbHeight: number;
+  thumbTop: number;
+  scrollTop: number;
+  scrollMax: number;
+};
+
+const PricingFeatureList = ({ features, listId }: PricingFeatureListProps) => {
+  const listRef = React.useRef<HTMLUListElement | null>(null);
+  const dragRef = React.useRef<{ pointerY: number; scrollTop: number } | null>(null);
+  const [scrollbar, setScrollbar] = React.useState<FeatureScrollbarMetrics>({
+    hasOverflow: false,
+    thumbHeight: 0,
+    thumbTop: 0,
+    scrollTop: 0,
+    scrollMax: 0,
+  });
+
+  const updateScrollbar = React.useCallback(() => {
+    const list = listRef.current;
+    if (!list) return;
+
+    const trackHeight = list.clientHeight;
+    const scrollMax = Math.max(0, list.scrollHeight - trackHeight);
+    const hasOverflow = scrollMax > 1;
+    const thumbHeight = hasOverflow
+      ? Math.min(trackHeight, Math.max(20, (trackHeight * trackHeight) / list.scrollHeight))
+      : trackHeight;
+    const thumbTop =
+      hasOverflow && trackHeight > thumbHeight
+        ? (list.scrollTop / scrollMax) * (trackHeight - thumbHeight)
+        : 0;
+
+    setScrollbar({
+      hasOverflow,
+      thumbHeight,
+      thumbTop,
+      scrollTop: list.scrollTop,
+      scrollMax,
+    });
+  }, []);
 
   React.useEffect(() => {
-    const el = wrapperRef.current;
-    if (!el) return;
-    const obs = new IntersectionObserver(
-      (entries) => {
-        const e = entries[0];
-        if (e?.isIntersecting) {
-          setIsInView(true);
-          obs.disconnect();
-        }
+    const list = listRef.current;
+    if (!list) return;
+
+    updateScrollbar();
+    list.addEventListener("scroll", updateScrollbar, { passive: true });
+    window.addEventListener("resize", updateScrollbar);
+
+    const resizeObserver = new ResizeObserver(updateScrollbar);
+    resizeObserver.observe(list);
+
+    return () => {
+      list.removeEventListener("scroll", updateScrollbar);
+      window.removeEventListener("resize", updateScrollbar);
+      resizeObserver.disconnect();
+    };
+  }, [updateScrollbar]);
+
+  const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    const list = listRef.current;
+    const track = event.currentTarget;
+    if (!list || !scrollbar.hasOverflow) return;
+
+    event.preventDefault();
+    const trackBounds = track.getBoundingClientRect();
+    const thumbTop = scrollbar.thumbTop;
+    const isOnThumb =
+      event.clientY - trackBounds.top >= thumbTop &&
+      event.clientY - trackBounds.top <= thumbTop + scrollbar.thumbHeight;
+
+    if (!isOnThumb) {
+      const trackTravel = Math.max(1, track.clientHeight - scrollbar.thumbHeight);
+      const thumbTopAtClick = event.clientY - trackBounds.top - scrollbar.thumbHeight / 2;
+      list.scrollTop =
+        (Math.max(0, Math.min(trackTravel, thumbTopAtClick)) / trackTravel) *
+        scrollbar.scrollMax;
+      updateScrollbar();
+    }
+
+    dragRef.current = { pointerY: event.clientY, scrollTop: list.scrollTop };
+    track.setPointerCapture(event.pointerId);
+  };
+
+  const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    const list = listRef.current;
+    const track = event.currentTarget;
+    const drag = dragRef.current;
+    if (!list || !drag) return;
+
+    const trackTravel = Math.max(1, track.clientHeight - scrollbar.thumbHeight);
+    const scrollTravel = Math.max(0, list.scrollHeight - list.clientHeight);
+    list.scrollTop = Math.max(
+      0,
+      Math.min(
+        scrollTravel,
+        drag.scrollTop +
+          ((event.clientY - drag.pointerY) / trackTravel) * scrollTravel,
+      ),
+    );
+  };
+
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    const list = listRef.current;
+    if (!list) return;
+
+    const scrollStep = Math.max(40, list.clientHeight * 0.85);
+    switch (event.key) {
+      case "ArrowDown":
+        list.scrollTop += 40;
+        break;
+      case "ArrowUp":
+        list.scrollTop -= 40;
+        break;
+      case "PageDown":
+        list.scrollTop += scrollStep;
+        break;
+      case "PageUp":
+        list.scrollTop -= scrollStep;
+        break;
+      case "Home":
+        list.scrollTop = 0;
+        break;
+      case "End":
+        list.scrollTop = list.scrollHeight;
+        break;
+      default:
+        return;
+    }
+
+    event.preventDefault();
+    updateScrollbar();
+  };
+
+  return (
+    <div className="relative mt-[clamp(9px,0.75vw,14px)]">
+      <ul
+        ref={listRef}
+        id={listId}
+        className="relative max-h-[clamp(220px,17vw,320px)] space-y-[clamp(4px,0.42vw,8px)] overflow-y-auto border-l-[4px] border-[#373932] pl-[clamp(12px,1.1vw,21px)] pr-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden 2xl:space-y-[clamp(4px,0.52vw,10px)]"
+      >
+        {features.map((feature) => (
+          <li
+            key={feature}
+            className="flex items-start gap-[clamp(10px,0.84vw,16px)] text-[clamp(14px,0.94vw,18px)] leading-[1.4] text-[#999999]"
+          >
+            <FiCheckCircle
+              className="mt-[1px] h-[clamp(18px,1.25vw,24px)] w-[clamp(18px,1.25vw,24px)] shrink-0 text-[#A5A5A5]"
+              strokeWidth={1.5}
+              aria-hidden="true"
+            />
+            <span>{feature}</span>
+          </li>
+        ))}
+      </ul>
+
+      {scrollbar.hasOverflow && (
+        <div
+          role="scrollbar"
+          aria-label="Scroll package features"
+          aria-controls={listId}
+          aria-orientation="vertical"
+          aria-valuemin={0}
+          aria-valuemax={Math.round(scrollbar.scrollMax)}
+          aria-valuenow={Math.round(scrollbar.scrollTop)}
+          tabIndex={0}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={() => {
+            dragRef.current = null;
+          }}
+          onPointerCancel={() => {
+            dragRef.current = null;
+          }}
+          onKeyDown={handleKeyDown}
+          className="absolute inset-y-0 left-0 z-10 w-1 touch-none cursor-pointer rounded-full outline-none focus-visible:ring-2 focus-visible:ring-[#4C8C74]"
+        >
+          <span
+            aria-hidden="true"
+            className="absolute left-0 top-0 w-full rounded-full bg-[#4C8C74]"
+            style={{
+              height: `${scrollbar.thumbHeight}px`,
+              transform: `translateY(${scrollbar.thumbTop}px)`,
+            }}
+          />
+        </div>
+      )}
+    </div>
+  );
+};
+
+const PricingPlan = () => {
+  const wrapperRef = React.useRef<HTMLElement | null>(null);
+  const [isInView, setIsInView] = React.useState(false);
+  const [selectedService, setSelectedService] = React.useState("Logo");
+
+  React.useEffect(() => {
+    const section = wrapperRef.current;
+    if (!section) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        setIsInView(true);
+        observer.unobserve(entry.target);
       },
       { threshold: 0.2 },
     );
-    obs.observe(el);
-    return () => obs.disconnect();
+
+    observer.observe(section);
+    return () => observer.disconnect();
   }, []);
-  const [selectedService, setSelectedService] = React.useState("Logo");
-  const selectedData = cardData.find(
-    (item) => item.service === selectedService,
-  );
+
+  const selectedData = cardData.find((item) => item.service === selectedService);
 
   return (
-    <div ref={wrapperRef}>
-      {/* Mobile view (hidden on sm and up) */}
-      <div className="sm:hidden text-white mt-10 py-0 px-4">
-        <motion.p
-          className="text-center my-4 text-lg font-medium text-[#4C8C74]"
-          initial={{ opacity: 0, y: 8 }}
-          animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }}
-          transition={{ duration: 0.6 }}
-        >
-          Pricing Plans
-        </motion.p>
-        <motion.h1
-          className="text-center text-2xl font-semibold text-white mb-6"
-          initial={{ opacity: 0, y: 10 }}
-          animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
-          transition={{ duration: 0.6, delay: 0.05 }}
-        >
-          Our Packages
-        </motion.h1>
-
-        {/* Service Buttons Grid */}
-        <div className="grid grid-cols-2 gap-2 mb-6">
-          {cardData.map((service) => (
-            <button
-              key={service.service}
-              onClick={() => setSelectedService(service.service)}
-              className={`px-3 py-2 rounded-[6px] border cursor-pointer text-xs transition font-medium ${
-                selectedService === service.service
-                  ? "border-[#4C8C74] text-white bg-[#4C8C74]"
-                  : "text-gray-300 border-gray-600 hover:border-[#4C8C74] hover:text-[#4C8C74]"
-              }`}
-            >
-              {service.service}
-            </button>
-          ))}
-        </div>
-
-        {/* Cards - Vertical Stack */}
-        <div className="space-y-4 mt-6 pb-8">
-          {selectedData?.data.map((card, index) => (
-            <div
-              key={index}
-              className="bg-cover bg-center rounded-lg p-4 shadow-lg border border-gray-700"
-              data-pricing-bg
-              style={{
-                backgroundImage: "url('/Home/Frame_161.svg')",
-                backgroundSize: "cover",
-                backgroundPosition: "center",
-              }}
-            >
-              <h2 className="text-sm text-yellow-400 mb-2 font-semibold">
-                {card.title}
-              </h2>
-              <p className="text-3xl text-white font-semibold mb-2">
-                {card.price}
-                {/* <span className="line-through font-normal text-xs mx-2 text-[#4C8C74]">
-                  {card.discountedFrom}
-                </span> */}
-              </p>
-              {/* <p className="text-xs text-[#4C8C74] mb-3">
-                Up to <span className="font-bold">$50%</span> referral AAR
-              </p> */}
-
-              <p className="font-semibold text-xs mb-2">Includes:</p>
-              <ul className="space-y-1 text-[#4C8C74] max-h-[160px] overflow-y-auto pr-2 mb-3 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:bg-[#4C8C74] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-track]:bg-[#202020]">
-                {card.includes.map((item, i) => (
-                  <li key={i} className="flex items-start gap-2 text-xs">
-                    <svg
-                      className="w-3 h-3 shrink-0 mt-0.5 text-[#4C8C74]"
-                      fill="currentColor"
-                      viewBox="0 0 20 20"
-                    >
-                      <path
-                        fillRule="evenodd"
-                        d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                        clipRule="evenodd"
-                      />
-                    </svg>
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-
-              <button className="w-full flex font-light text-xs items-center justify-center gap-2 bg-[#4C8C74] text-white py-2 rounded-full hover:bg-[#5da888] transition-colors">
-                Place Your Order
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                >
-                  <circle cx="12" cy="12" r="10" fill="black" />
-                  <path
-                    d="M9 12H15M15 12L12 9M15 12L12 15"
-                    stroke="white"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </button>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Tablet and Desktop view */}
-      <div className="hidden sm:block text-white mt-5 sm:mt-4 lg:mt-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 justify-center">
+    <section
+      ref={wrapperRef}
+      aria-labelledby="pricing-plan-heading"
+      className="relative w-full overflow-hidden pt-8 pb-6 text-white md:pt-[34px] md:pb-[clamp(36px,2.7vw,52px)] 2xl:pt-[74px]"
+      style={{
+        background: "var(--background)",
+      }}
+    >
+      <div className="mx-auto w-[91%] max-w-[1720px] translate-x-0 md:translate-x-[6px] 2xl:translate-x-[2px]">
+        <header className="text-center">
           <motion.p
-            className="text-center my-[7px] text-lg sm:text-xl font-medium text-[#4C8C74]"
             initial={{ opacity: 0, y: 8 }}
             animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }}
             transition={{ duration: 0.6 }}
+            className="mb-1.5 text-[clamp(16px,1.46vw,28px)] font-medium leading-[1.2] text-[#4C8C74] md:text-[clamp(20px,1.46vw,28px)] 2xl:mb-[11px]"
           >
             Pricing Plans
           </motion.p>
           <motion.h1
-            className="text-center text-3xl sm:text-4xl font-semibold text-white mb-5 sm:mb-8"
+            id="pricing-plan-heading"
             initial={{ opacity: 0, y: 10 }}
             animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
             transition={{ duration: 0.6, delay: 0.05 }}
+            className="text-[clamp(28px,2.5vw,48px)] font-semibold leading-[1.2] text-white md:text-[clamp(36px,2.5vw,48px)]"
           >
             Our Packages
           </motion.h1>
+        </header>
 
-          {/* Service Buttons - Responsive */}
-          <div className="flex flex-row gap-2 sm:gap-4 justify-center flex-wrap mb-8">
-            {cardData.map((service) => (
+        <div className="mt-8 flex flex-nowrap items-center gap-[clamp(8px,1.04vw,20px)] overflow-x-auto pb-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mt-[54px] md:justify-center 2xl:mt-[78px]">
+          {cardData.map((service) => {
+            const isSelected = selectedService === service.service;
+            const label = service.service;
+            const hasLongLabel = [
+              "E-Commerce",
+              "Website Design & Development",
+              "Video Animation",
+              "Maintenance",
+            ].includes(label);
+
+            return (
               <button
                 key={service.service}
+                type="button"
                 onClick={() => setSelectedService(service.service)}
-                className={`px-3 sm:px-4 py-2 rounded-[8px] border cursor-pointer text-xs sm:text-sm transition font-medium ${
-                  selectedService === service.service
-                    ? "border-yellow-400 text-yellow-400 bg-yellow-400/10"
-                    : "text-gray-400 border-gray-600 hover:border-yellow-400 hover:text-yellow-400"
-                }`}
+                aria-pressed={isSelected}
+                className={[
+                  "h-[clamp(34px,2.56vw,49px)] shrink-0 rounded-[9px] border text-[clamp(14px,1.05vw,20px)] font-medium leading-none transition-colors duration-200",
+                  hasLongLabel
+                    ? "px-[clamp(17px,1.25vw,24px)]"
+                    : "px-[clamp(15px,1.1vw,21px)]",
+                  isSelected
+                    ? "border-[#FFD400] bg-[#18211D] text-[#FFD400]"
+                    : "border-transparent bg-[#171E1B] text-[#696D6A] hover:border-[#4C8C74] hover:text-[#4C8C74]",
+                ].join(" ")}
               >
-                {service.service}
+                {label}
               </button>
-            ))}
-          </div>
+            );
+          })}
+        </div>
 
-          {/* Cards - Responsive Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6 justify-items-center my-7 px-2 sm:px-4">
-            {selectedData?.data.map((card, index) => (
-              <div
-                key={index}
-                className="bg-cover bg-center rounded-xl p-5 sm:p-6 w-full max-w-md xl:max-w-[370px] shadow-lg flex flex-col"
-                data-pricing-bg
-                style={{
-                  backgroundImage: "url('/Home/Frame_161.svg')",
-                  backgroundSize: "cover",
-                  backgroundPosition: "center",
-                  minHeight: "480px",
-                }}
-              >
-                <h2 className="text-sm sm:text-base text-yellow-400 mb-3 sm:mb-4 pricing-package-title font-medium">
-                  {card.title}
-                </h2>
-                <p className="text-4xl sm:text-5xl text-white font-semibold mb-3 sm:mb-4">
+        <div className="mt-8 grid grid-cols-1 gap-[clamp(12px,1.04vw,20px)] md:grid-cols-2 xl:mt-[37px] xl:grid-cols-3 2xl:mt-[51px]">
+          {selectedData?.data.map((card, index) => (
+            <article
+              key={selectedService + "-" + index}
+              data-pricing-bg
+              className="flex min-h-[502px] min-w-0 flex-col overflow-hidden rounded-[clamp(14px,1.04vw,20px)] bg-[#1F1F1F] bg-[url('/Home/Frame_161.svg')] bg-cover bg-center bg-no-repeat px-[clamp(26px,2vw,38px)] pt-[clamp(27px,2.1vw,40px)] pb-[clamp(26px,1.4vw,27px)] 2xl:min-h-0 2xl:aspect-[560/714]"
+            >
+              <h2 className="text-[clamp(15px,1.1vw,21px)] font-medium leading-[1.25] text-[#FFD400]">
+                {card.title}
+              </h2>
+
+              <div className="mt-[clamp(20px,1.46vw,28px)] flex items-baseline gap-[clamp(8px,0.65vw,12px)] leading-none">
+                <span className="text-[clamp(42px,3.35vw,64px)] font-semibold text-white">
                   {card.price}
-                  {/* <span className="line-through font-normal text-sm sm:text-base mx-[5px] text-[#4C8C74]">
-                    {card.discountedFrom}
-                  </span> */}
-                </p>
-                {/* <p className="text-sm sm:text-base text-[#4C8C74] mb-6 sm:mb-8">
-                  Up to{" "}
-                  <span className="font-bold pricing-discount-percent">
-                    $50%
-                  </span>{" "}
-                  referral AAR
-                </p> */}
-
-                <p className="font-semibold text-sm sm:text-md mb-2 sm:mb-3">
-                  Includes:
-                </p>
-                <ul
-                  role="list"
-                  className="space-y-1 sm:space-y-1.5 mt-1 mb-4 sm:mb-6 text-[#4C8C74] overflow-y-auto pr-1 sm:pr-2 max-h-[160px] sm:max-h-[180px] flex-grow [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-thumb]:bg-[#4C8C74] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-track]:bg-[#202020] scrollbar-thin scrollbar-thumb-[#4C8C74] scrollbar-track-[#202020]"
-                >
-                  {card.includes.map((item, i) => (
-                    <li key={i} className="flex items-center">
-                      <svg
-                        className="w-4 h-4 sm:w-5 sm:h-5 shrink-0 text-fg-brand me-1.5"
-                        aria-hidden="true"
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="24"
-                        height="24"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          stroke="currentColor"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth="2"
-                          d="M8.5 11.5 11 14l4-4m6 2a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
-                        />
-                      </svg>
-                      <span className="text-xs sm:text-sm font-normal">
-                        {item}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-                <a
-                  href="/contact"
-                  className="flex font-light text-xs sm:text-sm items-center justify-center gap-1 sm:gap-2 bg-[#4C8C74] text-white py-2 sm:py-2.5 px-3 sm:px-4 rounded-full hover:bg-[#5da888] transition-colors group w-fit mr-auto mt-auto"
-                >
-                  Place Your Order
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="22"
-                    height="22"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    className="transition-transform duration-300 group-hover:rotate-[45deg] sm:w-[28px] sm:h-[28px]"
-                  >
-                    <circle cx="12" cy="12" r="10" fill="black" />
-                    <path
-                      d="M9 12H15M15 12L12 9M15 12L12 15"
-                      stroke="white"
-                      strokeWidth="1.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      transform="rotate(-45 12 12)"
-                    />
-                  </svg>
-                </a>
+                </span>
+                <span className="text-[clamp(14px,1.05vw,20px)] text-[#4C8C74] line-through">
+                  {card.discountedFrom}
+                </span>
               </div>
-            ))}
-          </div>
+
+              <p className="mt-[clamp(18px,1.46vw,28px)] text-[clamp(14px,0.94vw,18px)] leading-[1.4] text-[#999999]">
+                Up to <span className="font-semibold text-[#4C8C74]">$50%</span> referral AAR
+              </p>
+
+              <div className="mt-[clamp(30px,2.3vw,44px)]">
+                <h3 className="text-[clamp(14px,1.04vw,20px)] font-semibold leading-[1.25] text-[#F2ECE8]">
+                  Includes:
+                </h3>
+                <PricingFeatureList
+                  key={`${selectedService}-${index}`}
+                  listId={`pricing-features-${selectedService.replace(/\W+/g, "-")}-${index}`}
+                  features={card.includes}
+                />
+              </div>
+
+              <a
+                href="/contact"
+                className="group mt-auto inline-flex h-[clamp(44px,3.3vw,63px)] w-[clamp(181px,13.5vw,258px)] max-w-full items-center justify-between rounded-full bg-[#4C8C74] pl-[clamp(24px,1.72vw,33px)] pr-[8px] text-[clamp(14px,0.94vw,18px)] font-normal text-white transition-colors duration-200 hover:bg-[#3E75A6]"
+              >
+                <span>Place Your Order</span>
+                <span className="flex h-[clamp(30px,2.35vw,45px)] w-[clamp(30px,2.35vw,45px)] shrink-0 items-center justify-center rounded-full bg-black text-white">
+                  <FiArrowUpRight
+                    className="h-[58%] w-[58%] transition-transform duration-300 group-hover:rotate-45"
+                    aria-hidden="true"
+                  />
+                </span>
+              </a>
+            </article>
+          ))}
         </div>
       </div>
-    </div>
+    </section>
   );
 };
 

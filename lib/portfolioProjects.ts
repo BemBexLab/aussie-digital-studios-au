@@ -16,17 +16,7 @@ export const PORTFOLIO_MAIN_CATEGORIES = [
   "PRINT",
 ] as const;
 
-export const PORTFOLIO_WEBSITE_SUBCATEGORIES = [
-  "REACT",
-  "LARAVEL",
-  "WORDPRESS",
-  "WIX",
-  "SHOPIFY",
-] as const;
-
 export type PortfolioMainCategory = (typeof PORTFOLIO_MAIN_CATEGORIES)[number];
-export type PortfolioWebsiteSubcategory =
-  (typeof PORTFOLIO_WEBSITE_SUBCATEGORIES)[number];
 
 type RawPortfolioProject = {
   id?: string;
@@ -56,7 +46,7 @@ export type PortfolioProjectPost = {
   acf: {
     project_image: { url: string };
     catogary: PortfolioMainCategory[];
-    subcategory: PortfolioWebsiteSubcategory | "";
+    subcategory: string;
   };
 };
 
@@ -109,16 +99,8 @@ function normalizeCategories(category?: string): PortfolioMainCategory[] {
   }
 }
 
-function getStableWebsiteSubcategory(
-  projectId: string,
-): PortfolioWebsiteSubcategory {
-  const hash = Array.from(projectId).reduce((acc, char) => {
-    return (acc * 31 + char.charCodeAt(0)) >>> 0;
-  }, 7);
-
-  return PORTFOLIO_WEBSITE_SUBCATEGORIES[
-    hash % PORTFOLIO_WEBSITE_SUBCATEGORIES.length
-  ];
+function normalizePortfolioSubcategory(value?: string): string {
+  return cleanString(value).toUpperCase();
 }
 
 function slugify(value: string): string {
@@ -159,9 +141,7 @@ function normalizePortfolioProject(
   const title = normalizeTitle(project, projectId);
   const isWebsiteProject =
     cleanString(project.category) === "Website Development & Design";
-  const subcategory = isWebsiteProject
-    ? getStableWebsiteSubcategory(projectId)
-    : "";
+  const subcategory = normalizePortfolioSubcategory(project.subcategory);
 
   return {
     id: projectId,

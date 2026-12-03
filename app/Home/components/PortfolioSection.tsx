@@ -7,16 +7,15 @@ import { IoClose } from "react-icons/io5";
 import { motion } from "@/lib/motion";
 import {
   PORTFOLIO_MAIN_CATEGORIES,
-  PORTFOLIO_WEBSITE_SUBCATEGORIES,
   type PortfolioMainCategory,
   type PortfolioProjectPost,
-  type PortfolioWebsiteSubcategory,
 } from "@/lib/portfolioProjects";
 
 const FIGMA_CARD_HEIGHT = 500;
 const FIGMA_VISIBLE_HEIGHT = Math.floor(FIGMA_CARD_HEIGHT / 2) + 100;
-const HIDDEN_CARD_TAGS = new Set(["web development", "figma design"]);
 const WEBSITE_FILTER_ALL = "ALL";
+const PORTFOLIO_PREVIEW_DESCRIPTION =
+  "";
 const FLEXIBLE_CARD_CATEGORIES: PortfolioMainCategory[] = [
   "LOGO DESIGN",
   "BRANDING",
@@ -24,7 +23,6 @@ const FLEXIBLE_CARD_CATEGORIES: PortfolioMainCategory[] = [
   "PRINT",
 ];
 
-const normalizeCategory = (value?: string) => value?.trim().toLowerCase() || "";
 const decodeHtmlEntities = (value: string) =>
   value
     .replace(/&#8217;/g, "'")
@@ -33,6 +31,22 @@ const decodeHtmlEntities = (value: string) =>
     .replace(/&#8221;/g, '"')
     .replace(/&#038;/g, "&")
     .replace(/&amp;/g, "&");
+
+const formatTagLabel = (value: string) => {
+  const normalized = value.trim().toUpperCase();
+  const platformLabels: Record<string, string> = {
+    REACT: "React",
+    LARAVEL: "Laravel",
+    WORDPRESS: "WordPress",
+    WIX: "Wix",
+    SHOPIFY: "Shopify",
+  };
+
+  return (
+    platformLabels[normalized] ||
+    value.toLowerCase().replace(/\b[a-z]/g, (letter) => letter.toUpperCase())
+  );
+};
 
 const cleanUrl = (url: string): string => {
   if (!url) return "";
@@ -79,7 +93,7 @@ type PortfolioWallProps = {
   initialPosts?: PortfolioProjectPost[];
 };
 
-type WebsiteFilter = PortfolioWebsiteSubcategory | typeof WEBSITE_FILTER_ALL;
+type WebsiteFilter = string | typeof WEBSITE_FILTER_ALL;
 const EMPTY_PORTFOLIO_POSTS: PortfolioProjectPost[] = [];
 
 export default function PortfolioWall({
@@ -115,6 +129,18 @@ export default function PortfolioWall({
   const isCompactCategory = ["logo design", "branding", "illustration"].includes(
     selectedCategory.toLowerCase(),
   );
+  const websiteSubcategories = useMemo(
+    () =>
+      Array.from(
+        new Set(
+          posts
+            .filter((post) => post.isWebsiteProject)
+            .map((post) => post.acf.subcategory.trim())
+            .filter((subcategory) => subcategory.length > 0),
+        ),
+      ).sort((left, right) => left.localeCompare(right)),
+    [posts],
+  );
 
   const filteredPosts = useMemo(() => {
     return posts.filter((post) => {
@@ -142,6 +168,7 @@ export default function PortfolioWall({
     () => filteredPosts.slice(0, itemsToShow),
     [filteredPosts, itemsToShow],
   );
+  const projectsToDisplay = currentPosts;
 
   const fetchPosts = useCallback(async (timeoutMs = 15000) => {
     if (hasInitialPosts) {
@@ -421,15 +448,14 @@ export default function PortfolioWall({
   );
 
   const visibleTagLabels = (post: PortfolioProjectPost) => {
-    const labels: string[] = post.acf.catogary.filter(
-      (label) => !HIDDEN_CARD_TAGS.has(normalizeCategory(label)),
-    );
+    const subcategory = post.acf.subcategory.trim();
+    const labels = subcategory
+      ? [subcategory]
+      : post.isWebsiteProject
+        ? []
+        : post.acf.catogary;
 
-    if (post.acf.subcategory) {
-      labels.push(post.acf.subcategory);
-    }
-
-    return Array.from(new Set(labels));
+    return Array.from(new Set(labels)).map(formatTagLabel);
   };
 
   const isFigmaCard = (post: PortfolioProjectPost) => {
@@ -442,16 +468,28 @@ export default function PortfolioWall({
   return (
     <>
       <section
-        className={`relative my-20 mt-20 hidden px-4 md:block md:px-6 lg:px-8 ${
+        data-portfolio-section
+        className={`relative isolate hidden w-full overflow-hidden px-0 md:block ${
           isCompactCategory ? "pb-16" : ""
         }`}
+        style={{
+          paddingTop: "clamp(32px, calc(3.2vw - 1px), 60px)",
+          paddingBottom: "clamp(34px, 4.167vw, 76px)",
+          background:
+            "radial-gradient(58% 78% at 0% 56%, rgba(26, 78, 63, .25), transparent 74%), radial-gradient(52% 70% at 100% 72%, rgba(22, 69, 54, .2), transparent 76%), #111111",
+        }}
       >
         <div ref={desktopHeadingRef}>
           <motion.p
             initial={{ opacity: 0 }}
             animate={isInView ? { opacity: 1 } : { opacity: 0 }}
             transition={{ duration: 0.8, delay: 0.2 }}
-            className="text-[#4C8C74] text-center font-medium mb-3 text-sm sm:text-base"
+            className="text-center font-medium text-[#4C8C74]"
+            style={{
+              fontSize: "clamp(13px, 1.458vw, 28px)",
+              lineHeight: 1.2,
+              marginBottom: "clamp(3px, 0.417vw, 8px)",
+            }}
           >
             Our Portfolio
           </motion.p>
@@ -459,40 +497,41 @@ export default function PortfolioWall({
             initial={{ opacity: 0 }}
             animate={isInView ? { opacity: 1 } : { opacity: 0 }}
             transition={{ duration: 0.8, delay: 0.4 }}
-            className="mb-14 text-center text-3xl font-semibold leading-[1.2] text-white md:text-4xl lg:mb-20 lg:text-5xl"
+            className="text-center text-[clamp(22px,2.604vw,50px)] font-semibold leading-[1.28] text-white"
+            style={{ marginBottom: "clamp(30px, 3.438vw, 66px)" }}
           >
-            Proven Result,
+            Proven results,
             <br />
-            Stunning websites
+            stunning Websites
           </motion.h2>
         </div>
 
-        <div className="mb-8 flex flex-wrap justify-center gap-2.5 md:gap-3">
-          {PORTFOLIO_MAIN_CATEGORIES.map((category) => (
-            <button
-              key={category}
-              onClick={() => setSelectedCategory(category)}
-              className={`cursor-pointer rounded-[8px] border px-3 py-2 text-xs transition sm:px-4 sm:text-sm ${
-                selectedCategory === category
-                  ? "border-yellow-400 text-yellow-400 bg-yellow-400/10"
-                  : "text-gray-400 border-gray-600 hover:border-yellow-400 hover:text-yellow-400"
-              }`}
-              aria-pressed={selectedCategory === category}
-            >
-              {category}
-            </button>
-          ))}
-        </div>
-
-        {showWebsiteFilters && (
+        {isOnPortfolioPage && (
           <div className="mb-8 flex flex-wrap justify-center gap-2.5 md:gap-3">
-            {[WEBSITE_FILTER_ALL, ...PORTFOLIO_WEBSITE_SUBCATEGORIES].map(
+            {PORTFOLIO_MAIN_CATEGORIES.map((category) => (
+              <button
+                key={category}
+                onClick={() => setSelectedCategory(category)}
+                className={`cursor-pointer rounded-[8px] border px-3 py-2 text-xs transition sm:px-4 sm:text-sm ${
+                  selectedCategory === category
+                    ? "border-yellow-400 text-yellow-400 bg-yellow-400/10"
+                    : "text-gray-400 border-gray-600 hover:border-yellow-400 hover:text-yellow-400"
+                }`}
+                aria-pressed={selectedCategory === category}
+              >
+                {category}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {isOnPortfolioPage && showWebsiteFilters && (
+          <div className="mb-8 flex flex-wrap justify-center gap-2.5 md:gap-3">
+            {[WEBSITE_FILTER_ALL, ...websiteSubcategories].map(
               (subcategory) => (
                 <button
                   key={subcategory}
-                  onClick={() =>
-                    setSelectedWebsiteSubcategory(subcategory as WebsiteFilter)
-                  }
+                  onClick={() => setSelectedWebsiteSubcategory(subcategory)}
                   className={`cursor-pointer rounded-[8px] border px-3 py-2 text-xs transition sm:px-4 sm:text-sm ${
                     selectedWebsiteSubcategory === subcategory
                       ? "border-yellow-400 text-yellow-400 bg-yellow-400/10"
@@ -500,14 +539,16 @@ export default function PortfolioWall({
                   }`}
                   aria-pressed={selectedWebsiteSubcategory === subcategory}
                 >
-                  {subcategory}
+                  {subcategory === WEBSITE_FILTER_ALL
+                    ? subcategory
+                    : formatTagLabel(subcategory)}
                 </button>
               ),
             )}
           </div>
         )}
 
-        <div className="mx-auto flex max-w-5xl justify-center">
+        <div className="mx-auto w-[90.8%] max-w-[1722px]">
           {loading ? (
             renderLoadingState()
           ) : fetchTimedOut ? (
@@ -518,27 +559,21 @@ export default function PortfolioWall({
             renderEmptyState()
           ) : (
             <div
-              className={`grid w-full grid-cols-1 justify-items-center gap-8 lg:grid-cols-2 lg:gap-0 ${
+              className={`grid w-full grid-cols-1 gap-y-10 md:grid-cols-2 md:gap-x-[clamp(32px,3.75vw,72px)] ${
                 isCompactCategory ? "mb-8" : ""
               }`}
             >
-              {currentPosts.map((post) => {
+              {projectsToDisplay.map((post) => {
                 const image = post.acf.project_image.url || "/Home/Rectangle_33.webp";
                 const title = decodeHtmlEntities(
                   post.title.rendered || post.alt || post.slug,
                 );
                 const safeImageSrc = normalizeSrc(image);
                 const categoryLabels = visibleTagLabels(post);
-                const primaryCategoryLabel = post.acf.catogary[0] || "";
+                const cardTitle = isOnPortfolioPage ? title : "Project Name";
+                const cardDescription =
+                  post.description || PORTFOLIO_PREVIEW_DESCRIPTION;
                 const figma = isFigmaCard(post);
-                const compactCategories = [
-                  "logo design",
-                  "branding",
-                  "illustration",
-                ];
-                const isCompact = post.acf.catogary
-                  .map((category) => category.toLowerCase())
-                  .some((category) => compactCategories.includes(category));
                 const isFlexible =
                   figma ||
                   FLEXIBLE_CARD_CATEGORIES.some(
@@ -548,15 +583,7 @@ export default function PortfolioWall({
                 return (
                   <div
                     key={post.id}
-                    className={
-                      isCompact
-                        ? "group relative w-full max-w-[410px]"
-                        : figma
-                          ? "group relative w-full max-w-[470px]"
-                          : isFlexible
-                            ? "group relative w-full max-w-[470px]"
-                            : "group relative w-full max-w-[500px]"
-                    }
+                    className="group relative w-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A6EA5] focus-visible:ring-offset-4 focus-visible:ring-offset-[#111111]"
                     role="link"
                     tabIndex={0}
                     onClick={() => handleNavigateOrOpen(post)}
@@ -567,18 +594,18 @@ export default function PortfolioWall({
                       }
                     }}
                   >
-                    <div className="flex h-full flex-col overflow-hidden rounded-lg p-3 shadow-lg transition-transform duration-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-yellow-500 md:p-4">
+                    <div className="flex h-full flex-col overflow-hidden">
                       <div
                         className={
                           figma
-                            ? "overflow-hidden rounded-md"
-                            : isCompact
-                              ? "overflow-hidden rounded-md h-[280px] md:h-[320px] lg:h-[350px]"
-                              : isFlexible
-                                ? "overflow-hidden rounded-md"
-                                : "overflow-hidden rounded-md h-[300px] md:h-[330px] lg:h-[350px]"
+                            ? "overflow-hidden rounded-[10px]"
+                            : "aspect-[1.523/1] w-full overflow-hidden rounded-[10px] bg-black"
                         }
-                        style={figma ? { height: `${FIGMA_VISIBLE_HEIGHT}px` } : undefined}
+                        style={
+                          figma
+                            ? { height: `${FIGMA_VISIBLE_HEIGHT}px` }
+                            : undefined
+                        }
                       >
                         {figma ? (
                           <img
@@ -590,7 +617,7 @@ export default function PortfolioWall({
                             onLoad={() =>
                               handleImageLoad(post.id, FIGMA_VISIBLE_HEIGHT)
                             }
-                            className="w-full block will-change-transform rounded-lg"
+                            className="block w-full will-change-transform rounded-lg"
                             style={{
                               transform:
                                 hoveredFigmaCard === post.id
@@ -616,8 +643,8 @@ export default function PortfolioWall({
                             alt={post.alt || title}
                             className={
                               isFlexible
-                                ? "h-auto w-full object-contain transition-transform duration-500 ease-out will-change-transform group-hover:scale-105"
-                                : "h-full w-full object-cover transition-transform duration-500 ease-out will-change-transform group-hover:scale-105"
+                                ? "h-full w-full object-contain transition-transform duration-500 ease-out will-change-transform group-hover:scale-[1.03]"
+                                : "h-full w-full object-cover transition-transform duration-500 ease-out will-change-transform group-hover:scale-[1.03]"
                             }
                             onError={(event) => {
                               const target = event.currentTarget;
@@ -632,25 +659,40 @@ export default function PortfolioWall({
                         )}
                       </div>
 
-                      <div className="mt-2 flex-1 flex flex-col justify-start overflow-hidden">
-                        {/* {primaryCategoryLabel.toLowerCase() !== "print" && (
-                          <h2
-                            className="mt-2 text-base font-semibold text-[#3A6EA5] md:text-lg"
+                      <div className="flex flex-1 flex-col justify-start overflow-hidden">
+                        {/* <h3
+                          className="font-medium text-[#3A6EA5]"
+                          style={{
+                            fontSize: "clamp(14px, 1.667vw, 32px)",
+                            lineHeight: 1.2,
+                            marginTop: "clamp(8px, calc(1.154vw + 0.86px), 22px)",
+                          }}
+                        >
+                          {cardTitle}
+                        </h3> */}
+                        <p
+                          className="text-[#AAAAAA]"
+                          style={{
+                            fontSize: "clamp(10px, 1.042vw, 20px)",
+                            lineHeight: 1.4,
+                            marginTop: "clamp(4px, calc(1.318vw - 4.3px), 21px)",
+                          }}
+                        >
+                          {cardDescription}
+                        </p>
+                        {categoryLabels.length > 0 && (
+                          <div
+                            className="flex flex-wrap"
                             style={{
-                              display: "-webkit-box",
-                              WebkitLineClamp: 2,
-                              WebkitBoxOrient: "vertical",
-                              overflow: "hidden",
+                              marginTop: "clamp(8px, calc(1.26vw - 3.2px), 21px)",
+                              gap: "clamp(8px, 1.042vw, 20px)",
                             }}
                           >
-                            {title}
-                          </h2>
-                        )} */}
-                        <div className="flex gap-2 flex-wrap mt-1">
-                          {categoryLabels.map((label) => (
-                            <Tag key={`${post.id}-${label}`} label={label} />
-                          ))}
-                        </div>
+                            {categoryLabels.map((label) => (
+                              <Tag key={`${post.id}-${label}`} label={label} />
+                            ))}
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -660,7 +702,9 @@ export default function PortfolioWall({
           )}
         </div>
 
-        {shouldRenderContent && filteredPosts.length > itemsToShow && (
+        {isOnPortfolioPage &&
+          shouldRenderContent &&
+          filteredPosts.length > itemsToShow && (
           <div
             className={`flex justify-center ${
               isCompactCategory ? "mt-[102px]" : "mt-8"
@@ -698,22 +742,35 @@ export default function PortfolioWall({
               alt={modalProject.alt || modalProject.title.rendered}
               className="max-w-full max-h-[80vh] object-contain rounded-lg"
             />
-            {modalProject.title.rendered && (
+            {/* {modalProject.title.rendered && (
               <h3 className="mt-2 text-white text-center">
                 {modalProject.title.rendered}
               </h3>
-            )}
+            )} */}
           </div>
         </div>
       )}
 
-      <section className="relative mb-10 mt-8 block w-full px-4 md:hidden sm:px-5">
+      <section
+        className="relative isolate mb-10 block w-full overflow-hidden px-4 md:hidden sm:px-5"
+        style={{
+          paddingTop: "clamp(40px, 7.292vw, 80px)",
+          paddingBottom: "32px",
+          background:
+            "radial-gradient(58% 78% at 0% 56%, rgba(26, 78, 63, .25), transparent 74%), radial-gradient(52% 70% at 100% 72%, rgba(22, 69, 54, .2), transparent 76%), #111111",
+        }}
+      >
         <div ref={mobileHeadingRef}>
           <motion.p
             initial={{ opacity: 0 }}
             animate={isMobileInView ? { opacity: 1 } : { opacity: 0 }}
             transition={{ duration: 0.8, delay: 0.2 }}
-            className="text-[#4C8C74] text-center font-medium mb-2 text-sm"
+            className="text-center font-medium text-[#4C8C74]"
+            style={{
+              fontSize: "clamp(13px, 1.458vw, 18px)",
+              lineHeight: 1.2,
+              marginBottom: "clamp(3px, 0.417vw, 6px)",
+            }}
           >
             Our Portfolio
           </motion.p>
@@ -721,40 +778,41 @@ export default function PortfolioWall({
             initial={{ opacity: 0 }}
             animate={isMobileInView ? { opacity: 1 } : { opacity: 0 }}
             transition={{ duration: 0.8, delay: 0.4 }}
-            className="mb-6 text-center text-2xl font-semibold leading-tight text-white sm:text-3xl"
+            className="text-center text-[clamp(22px,2.604vw,32px)] font-semibold leading-[1.2] text-white"
+            style={{ marginBottom: "clamp(28px, 3.333vw, 38px)" }}
           >
-            Proven Result,
+            Proven results,
             <br />
-            Stunning websites
+            stunning Websites
           </motion.h2>
         </div>
 
-        <div className="mb-6 flex flex-wrap justify-center gap-2 pb-2">
-          {PORTFOLIO_MAIN_CATEGORIES.map((category) => (
-            <button
-              key={category}
-              onClick={() => setSelectedCategory(category)}
-              className={`cursor-pointer rounded-[8px] border px-3 py-2 text-xs transition sm:px-4 sm:text-sm ${
-                selectedCategory === category
-                  ? "border-yellow-400 text-yellow-400 bg-yellow-400/10"
-                  : "text-gray-400 border-gray-600 hover:border-yellow-400 hover:text-yellow-400"
-              }`}
-              aria-pressed={selectedCategory === category}
-            >
-              {category}
-            </button>
-          ))}
-        </div>
-
-        {showWebsiteFilters && (
+        {isOnPortfolioPage && (
           <div className="mb-6 flex flex-wrap justify-center gap-2 pb-2">
-            {[WEBSITE_FILTER_ALL, ...PORTFOLIO_WEBSITE_SUBCATEGORIES].map(
+            {PORTFOLIO_MAIN_CATEGORIES.map((category) => (
+              <button
+                key={category}
+                onClick={() => setSelectedCategory(category)}
+                className={`cursor-pointer rounded-[8px] border px-3 py-2 text-xs transition sm:px-4 sm:text-sm ${
+                  selectedCategory === category
+                    ? "border-yellow-400 text-yellow-400 bg-yellow-400/10"
+                    : "text-gray-400 border-gray-600 hover:border-yellow-400 hover:text-yellow-400"
+                }`}
+                aria-pressed={selectedCategory === category}
+              >
+                {category}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {isOnPortfolioPage && showWebsiteFilters && (
+          <div className="mb-6 flex flex-wrap justify-center gap-2 pb-2">
+            {[WEBSITE_FILTER_ALL, ...websiteSubcategories].map(
               (subcategory) => (
                 <button
                   key={subcategory}
-                  onClick={() =>
-                    setSelectedWebsiteSubcategory(subcategory as WebsiteFilter)
-                  }
+                  onClick={() => setSelectedWebsiteSubcategory(subcategory)}
                   className={`cursor-pointer rounded-[8px] border px-3 py-2 text-xs transition sm:px-4 sm:text-sm ${
                     selectedWebsiteSubcategory === subcategory
                       ? "border-yellow-400 text-yellow-400 bg-yellow-400/10"
@@ -762,7 +820,9 @@ export default function PortfolioWall({
                   }`}
                   aria-pressed={selectedWebsiteSubcategory === subcategory}
                 >
-                  {subcategory}
+                  {subcategory === WEBSITE_FILTER_ALL
+                    ? subcategory
+                    : formatTagLabel(subcategory)}
                 </button>
               ),
             )}
@@ -776,32 +836,26 @@ export default function PortfolioWall({
             renderTimeoutState(true)
           ) : fetchError ? (
             renderErrorState(true)
-          ) : currentPosts.length === 0 ? (
+          ) : projectsToDisplay.length === 0 ? (
             renderEmptyState(true)
           ) : (
             <div className="space-y-4 sm:space-y-5">
-              {currentPosts.map((post) => {
+              {projectsToDisplay.map((post) => {
                 const image = post.acf.project_image.url || "/Home/Rectangle_33.webp";
                 const title = decodeHtmlEntities(
                   post.title.rendered || post.alt || post.slug,
                 );
                 const safeImageSrc = normalizeSrc(image);
                 const categoryLabels = visibleTagLabels(post);
-                const primaryCategoryLabel = post.acf.catogary[0] || "";
+                const cardTitle = isOnPortfolioPage ? title : "Project Name";
+                const cardDescription =
+                  post.description || PORTFOLIO_PREVIEW_DESCRIPTION;
                 const figma = isFigmaCard(post);
-                const isCompact = ["logo design", "branding", "illustration"].includes(
-                  primaryCategoryLabel.toLowerCase(),
-                );
-                const mobileCardHeight = figma
-                  ? Math.min(FIGMA_VISIBLE_HEIGHT, 320)
-                  : isCompact
-                    ? 220
-                    : 192;
 
                 return (
                   <div
                     key={post.id}
-                    className="w-full relative group cursor-pointer"
+                    className="group relative w-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A6EA5] focus-visible:ring-offset-4 focus-visible:ring-offset-[#111111]"
                     role="link"
                     tabIndex={0}
                     onClick={() => handleNavigateOrOpen(post)}
@@ -812,15 +866,23 @@ export default function PortfolioWall({
                       }
                     }}
                   >
-                    <div className="rounded-lg p-3 overflow-hidden shadow-lg transition-transform duration-300 flex flex-col">
+                    <div className="flex flex-col overflow-hidden">
                       <div
-                        className="w-full overflow-hidden rounded-lg"
-                        style={{ height: `${mobileCardHeight}px` }}
+                        className={
+                          figma
+                            ? "w-full overflow-hidden rounded-[10px]"
+                            : "aspect-[1.523/1] w-full overflow-hidden rounded-[10px] bg-black"
+                        }
+                        style={
+                          figma
+                            ? { height: `${Math.min(FIGMA_VISIBLE_HEIGHT, 320)}px` }
+                            : undefined
+                        }
                       >
                         <img
                           src={safeImageSrc}
                           alt={post.alt || title}
-                          className={`rounded-lg transition-transform duration-500 ease-out will-change-transform group-active:scale-105 ${
+                          className={`rounded-[10px] transition-transform duration-500 ease-out will-change-transform group-hover:scale-[1.03] ${
                             figma
                               ? "h-auto w-full object-contain"
                               : "h-full w-full object-cover"
@@ -837,17 +899,37 @@ export default function PortfolioWall({
                         />
                       </div>
 
-                      <div className="mt-2 flex-1 flex flex-col justify-start overflow-hidden">
-                        {/* {primaryCategoryLabel.toLowerCase() !== "print" && (
-                          <h3 className="mt-2 line-clamp-2 text-base font-semibold text-[#3A6EA5] sm:text-lg">
-                            {title}
-                          </h3>
-                        )} */}
-                        <div className="flex gap-2 flex-wrap mt-1">
-                          {categoryLabels.map((label) => (
-                            <Tag key={`${post.id}-${label}`} label={label} />
-                          ))}
-                        </div>
+                      <div className="flex flex-1 flex-col justify-start overflow-hidden">
+                        <h3
+                          className="font-medium text-[#3A6EA5]"
+                          style={{
+                            fontSize: "clamp(14px, 1.667vw, 24px)",
+                            lineHeight: 1.2,
+                            marginTop: "clamp(8px, 1.25vw, 16px)",
+                          }}
+                        >
+                          {cardTitle}
+                        </h3>
+                        <p
+                          className="text-[#AAAAAA]"
+                          style={{
+                            fontSize: "clamp(10px, 1.042vw, 16px)",
+                            lineHeight: 1.4,
+                            marginTop: "clamp(4px, 0.833vw, 10px)",
+                          }}
+                        >
+                          {cardDescription}
+                        </p>
+                        {categoryLabels.length > 0 && (
+                          <div
+                            className="mt-3 flex flex-wrap"
+                            style={{ gap: "clamp(8px, 1.042vw, 14px)" }}
+                          >
+                            {categoryLabels.map((label) => (
+                              <Tag key={`${post.id}-${label}`} label={label} />
+                            ))}
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -857,7 +939,9 @@ export default function PortfolioWall({
           )}
         </div>
 
-        {shouldRenderContent && filteredPosts.length > itemsToShow && (
+        {isOnPortfolioPage &&
+          shouldRenderContent &&
+          filteredPosts.length > itemsToShow && (
           <div className="mt-6 flex justify-center">
             <button
               onClick={handleLoadMore}
@@ -879,7 +963,14 @@ type TagProps = {
 
 function Tag({ label }: TagProps) {
   return (
-    <span className="text-xs px-3 py-1 rounded-full border border-gray-700 text-gray-300 whitespace-nowrap">
+    <span
+      className="whitespace-nowrap rounded-full border border-[#858585] text-[#B5B5B5]"
+      style={{
+        fontSize: "clamp(8px, 0.833vw, 16px)",
+        lineHeight: 1.25,
+        padding: "clamp(2px, calc(0.436vw - 1.87px), 7px) clamp(8px, calc(1.163vw - 2.33px), 20px)",
+      }}
+    >
       {label}
     </span>
   );

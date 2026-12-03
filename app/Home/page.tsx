@@ -3,6 +3,12 @@ import dynamic from "next/dynamic";
 import SectionFallback from "@/components/SectionFallback";
 import LazySection from "@/components/LazySection";
 import HomeHeroV2 from "@/components/HomeHeroV2";
+import OurDigitalServices from "@/components/OurDigitalServices";
+import HowWeWork from "@/components/HowWeWork";
+import WhyUs from "@/components/WhyUs";
+import IndustriesWeServe from "@/components/IndustriesWeServe";
+import CaseStudies from "@/components/CaseStudies";
+import FAQs from "@/components/FAQs";
 
 const LogoSlider = dynamic(() => import("./components/LogoSlider"), {
   loading: () => <SectionFallback heightClassName="min-h-32" />,
@@ -48,6 +54,9 @@ const HomePage = () => {
       <LazySection heightClassName="min-h-72">
         <Services />
       </LazySection>
+      <LazySection heightClassName="min-h-72">
+        <OurDigitalServices />
+      </LazySection>
       {/* <Image
         src="/Geometric_Shape_Silver.webp"
         alt="Portfolio Background"
@@ -59,8 +68,20 @@ const HomePage = () => {
         <PortfolioSection />
       </LazySection>
       <LazySection heightClassName="min-h-72">
-        <WhyChooseUs />
+        <HowWeWork />
       </LazySection>
+      <LazySection heightClassName="min-h-72">
+        <WhyUs />
+      </LazySection>
+      <LazySection heightClassName="min-h-72">
+        <IndustriesWeServe />
+      </LazySection>
+      <LazySection heightClassName="min-h-72">
+        <CaseStudies />
+      </LazySection>
+      {/* <LazySection heightClassName="min-h-72">
+        <WhyChooseUs />
+      </LazySection> */}
       <LazySection heightClassName="min-h-72">
         <BrandLevelUp />
       </LazySection>
@@ -72,6 +93,9 @@ const HomePage = () => {
       </LazySection>
       <LazySection heightClassName="min-h-80">
         <Testimonials />
+      </LazySection>
+      <LazySection heightClassName="min-h-72">
+        <FAQs />
       </LazySection>
       <LazySection heightClassName="min-h-72">
         <ContactUs />
