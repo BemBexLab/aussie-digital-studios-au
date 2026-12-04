@@ -1,9 +1,15 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "@/lib/motion";
 import Image from "next/image";
 import { useThemeMode } from "@/lib/useThemeMode";
+
+const ABOUT_STATS = [
+  { value: 596, label: "Happy Customers", suffix: "+" },
+  { value: 1890, label: "Issues Solved", suffix: "+" },
+  { value: 250, label: "Finished Projects", suffix: "" },
+];
 
 const About = () => {
   const { isLightMode: isLight } = useThemeMode();
@@ -16,91 +22,89 @@ const About = () => {
   const [hasCounted, setHasCounted] = useState(false);
 
   useEffect(() => {
-    const el = headerRef.current;
-    if (!el) return;
-    const obs = new IntersectionObserver(
+    const element = headerRef.current;
+    if (!element) return;
+
+    const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
           setIsHeaderInView(true);
-          obs.disconnect();
+          observer.disconnect();
         }
       },
       { threshold: 0.2 },
     );
-    obs.observe(el);
-    return () => obs.disconnect();
+
+    observer.observe(element);
+    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
-    const el = bodyRef.current;
-    if (!el) return;
-    const obs = new IntersectionObserver(
+    const element = bodyRef.current;
+    if (!element) return;
+
+    const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
           setIsBodyInView(true);
-          obs.disconnect();
+          observer.disconnect();
         }
       },
       { threshold: 0.2 },
     );
-    obs.observe(el);
-    return () => obs.disconnect();
+
+    observer.observe(element);
+    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
-    const el = statsRef.current;
-    if (!el) return;
+    const element = statsRef.current;
+    if (!element || hasCounted) return;
 
-    const obs = new IntersectionObserver(
+    const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting && !hasCounted) {
-          startCounting();
-          setHasCounted(true);
-          obs.disconnect();
-        }
+        if (!entry.isIntersecting) return;
+        const duration = 1600;
+
+        ABOUT_STATS.forEach((stat, index) => {
+          const start = performance.now();
+          const animateCount = (now: number) => {
+            const progress = Math.min((now - start) / duration, 1);
+            const eased = 1 - (1 - progress) * (1 - progress);
+            const current = Math.round(stat.value * eased);
+
+            setCounts((previous) => {
+              const next = [...previous];
+              next[index] = current;
+              return next;
+            });
+
+            if (progress < 1) requestAnimationFrame(animateCount);
+          };
+
+          requestAnimationFrame(animateCount);
+        });
+
+        setHasCounted(true);
+        observer.disconnect();
       },
       { threshold: 0.2 },
     );
 
-    obs.observe(el);
-    return () => obs.disconnect();
+    observer.observe(element);
+    return () => observer.disconnect();
   }, [hasCounted]);
 
-  const startCounting = () => {
-    const targets = [569, 1890, 250];
-    const duration = 1600;
-
-    targets.forEach((target, idx) => {
-      const start = performance.now();
-
-      const step = (now: number) => {
-        const elapsed = now - start;
-        const progress = Math.min(elapsed / duration, 1);
-        const eased = 1 - (1 - progress) * (1 - progress);
-        const current = Math.round(target * eased);
-
-        setCounts((prev) => {
-          const next = [...prev];
-          next[idx] = current;
-          return next;
-        });
-
-        if (progress < 1) {
-          requestAnimationFrame(step);
-        }
-      };
-
-      requestAnimationFrame(step);
-    });
-  };
-
   return (
-    <section className="px-4 py-12 sm:px-6 md:py-14 lg:px-8 xl:py-16">
-      <div className="mx-auto max-w-7xl">
-        <div className="mb-10 flex flex-col gap-6 md:mb-12 md:flex-row md:items-start md:justify-between md:gap-10">
-          <div ref={headerRef} className="md:w-2/5">
+    <section
+      className="relative w-full px-[5%] pb-14 pt-[clamp(56px,4.2vw,80px)] 2xl:pb-36"
+      style={{ background: "var(--background)" }}
+    >
+      <div className="mx-auto max-w-[1720px]">
+        <div className="mb-[clamp(28px,2.3vw,44px)] grid grid-cols-1 gap-6 md:grid-cols-[0.86fr_1fr] md:items-start md:gap-[clamp(32px,3.1vw,60px)]">
+          <div ref={headerRef} className="pt-0 md:pt-[clamp(14px,1vw,19px)]">
             <motion.p
-              className="mb-2 text-base font-medium text-[#4C8C74] sm:text-lg"
+              className="mb-[clamp(10px,0.75vw,14px)] text-[clamp(16px,1.4vw,27px)] font-medium leading-[1.15] text-[#4C8C74]"
               initial={{ opacity: 0, y: 8 }}
               animate={isHeaderInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }}
               transition={{ duration: 0.6 }}
@@ -108,7 +112,7 @@ const About = () => {
               About Us
             </motion.p>
             <motion.h2
-              className="text-3xl font-semibold text-white sm:text-4xl"
+              className="text-[clamp(34px,2.6vw,50px)] font-semibold leading-[1.12] text-white"
               initial={{ opacity: 0, y: 10 }}
               animate={isHeaderInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
               transition={{ duration: 0.6, delay: 0.05 }}
@@ -117,87 +121,65 @@ const About = () => {
             </motion.h2>
           </div>
 
-          <div ref={bodyRef} className="max-w-[650px] md:flex-1">
+          <div ref={bodyRef} className="max-w-none">
             <motion.p
-              className="text-sm leading-7 text-[#AAAAAA] sm:text-base"
+              className="text-[clamp(13px,1.04vw,20px)] leading-[1.4] text-[#AAAAAA]"
               data-text-sm-light
               initial={{ opacity: 0, y: 8 }}
               animate={isBodyInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }}
               transition={{ duration: 0.6, delay: 0.06 }}
             >
-              Aussie Digital Solution is not just a digital company; we are a
-              growth partner. Every strategy we build is backed by research and
-              executed with creativity to convert your website into a
-              recognizable brand. We take care of development to visibility and
-              engagement, we don&apos;t just launch, we monitor, optimize, and
-              scale your presence to keep you ahead in a competitive market.
+              Aussie Digital Studios was born from a passion for design and a love for helping
+              businesses grow online. Based in Australia, we blend modern design, digital
+              strategy, and creative thinking to build unique experiences that help brands
+              stand out. We understand that each business is different, which is why we take a
+              tailored approach to every project. Our goal is simple: deliver results that
+              make a real difference.
             </motion.p>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-5 lg:gap-8">
-          <div className="relative lg:col-span-3">
+        <div className="grid grid-cols-1 items-stretch gap-[clamp(14px,1vw,20px)] lg:grid-cols-[2.03fr_1fr]">
+          <div className="relative aspect-[2.54/1] w-full overflow-hidden rounded-[16px]">
             <Image
               src="/About/Rectangle_42.webp"
-              alt="About Us Image"
-              width={800}
-              height={900}
-              className="h-[260px] w-full rounded-lg object-cover shadow-lg sm:h-[340px] md:h-[420px] lg:h-[327px] xl:h-[380px]"
-            />
-            <img
-              src="/Geometric_Shape_Silver.webp"
-              alt="Decorative shape"
-              className="pointer-events-none absolute bottom-0 right-0 w-16 translate-x-1/4 translate-y-1/4 sm:w-20 md:w-28 lg:w-32 lg:translate-x-1/3 lg:translate-y-1/3"
+              alt="A creative team collaborating around a table"
+              fill
+              sizes="(min-width: 1024px) 60vw, 90vw"
+              className="object-cover"
             />
           </div>
 
           <div
-            className="w-full rounded-lg bg-[#212423] p-6 shadow-lg sm:p-7 lg:col-span-2"
+            className="min-h-[280px] w-full overflow-hidden rounded-[16px] bg-[#202423] lg:min-h-0"
             data-about-stat-card
             style={{
-              backgroundImage: "url('/About/About_Section_img_02.webp')",
+              backgroundImage:
+                "url('/About/About_Section_img_02.webp'), linear-gradient(125deg, #202523, #19211f)",
               backgroundSize: "cover",
               backgroundPosition: "center",
             }}
           >
-            <div ref={statsRef} className="space-y-5">
-              <div>
-                <h3
-                  className="text-3xl font-medium sm:text-4xl"
-                  style={{ color: isLight ? "#417AB8" : "#FBBF24" }}
+            <div
+              ref={statsRef}
+              className="flex h-full flex-col justify-center px-[clamp(24px,2.55vw,49px)] pb-[clamp(16px,1.65vw,32px)] pt-[clamp(24px,1.7vw,33px)]"
+            >
+              {ABOUT_STATS.map((stat, index) => (
+                <div
+                  key={stat.label}
+                  className={index < ABOUT_STATS.length - 1 ? "mb-[clamp(14px,1.3vw,25px)] border-b border-white/[0.12] pb-[clamp(12px,0.95vw,18px)]" : ""}
                 >
-                  {counts[0].toLocaleString()}+
-                </h3>
-                <p className="mt-1 text-base font-extralight text-white sm:text-lg">
-                  Happy Customers
-                </p>
-                <hr className="mt-3 w-4/5 border-t border-gray-600" />
-              </div>
-
-              <div>
-                <h3
-                  className="text-3xl font-medium sm:text-4xl"
-                  style={{ color: isLight ? "#417AB8" : "#FBBF24" }}
-                >
-                  {counts[1].toLocaleString()}+
-                </h3>
-                <p className="mt-1 text-base font-extralight text-white sm:text-lg">
-                  Issues Solved
-                </p>
-                <hr className="mt-3 w-4/5 border-t border-gray-600" />
-              </div>
-
-              <div>
-                <h3
-                  className="text-3xl font-medium sm:text-4xl"
-                  style={{ color: isLight ? "#417AB8" : "#FBBF24" }}
-                >
-                  {counts[2].toLocaleString()}+
-                </h3>
-                <p className="mt-1 text-base font-extralight text-white sm:text-lg">
-                  Finished Projects
-                </p>
-              </div>
+                  <h3
+                    className="text-[clamp(38px,3.2vw,62px)] font-medium leading-[1.02]"
+                    style={{ color: isLight ? "#417AB8" : "#F5B900" }}
+                  >
+                    {counts[index].toLocaleString()}{stat.suffix}
+                  </h3>
+                  <p className="mt-[clamp(3px,0.35vw,7px)] text-[clamp(12px,1.04vw,20px)] leading-[1.3] text-[#AAAAAA]">
+                    {stat.label}
+                  </p>
+                </div>
+              ))}
             </div>
           </div>
         </div>

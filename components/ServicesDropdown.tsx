@@ -1,17 +1,22 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { DESKTOP_SERVICE_NAVIGATION } from "@/lib/serviceNavigation";
 
-const ServicesDropdown = () => {
-  const [isServicesDropdownOpen, setIsServicesDropdownOpen] = useState(false);
-  const pathname = usePathname();
-  const currentPath = pathname ?? "";
+type ServicesDropdownProps = {
+  headerStyle?: boolean;
+};
+
+const ServicesDropdown = ({ headerStyle = false }: ServicesDropdownProps) => {
+  const [isOpen, setIsOpen] = useState(false);
+  const pathname = usePathname() ?? "";
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLAnchorElement>(null);
   const closeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const panelId = useId();
 
   const clearCloseTimeout = () => {
     if (closeTimeoutRef.current) {
@@ -22,140 +27,160 @@ const ServicesDropdown = () => {
 
   const openDropdown = () => {
     clearCloseTimeout();
-    setIsServicesDropdownOpen(true);
+    setIsOpen(true);
   };
 
   const scheduleCloseDropdown = () => {
     clearCloseTimeout();
     closeTimeoutRef.current = setTimeout(() => {
-      setIsServicesDropdownOpen(false);
+      setIsOpen(false);
       closeTimeoutRef.current = null;
-    }, 220);
+    }, 180);
   };
 
-  // Dropdown is dark-only. No theme detection required.
+  const closeDropdown = () => {
+    clearCloseTimeout();
+    setIsOpen(false);
+  };
 
   useEffect(() => {
-    // Close dropdown when clicking outside
+    if (!isOpen) return;
+
     const handleClickOutside = (event: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        setIsServicesDropdownOpen(false);
+        closeDropdown();
+      }
+    };
+    const handleScroll = () => closeDropdown();
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        closeDropdown();
+        triggerRef.current?.focus();
       }
     };
 
-    // Close dropdown when scrolling
-    const handleScroll = () => {
-      setIsServicesDropdownOpen(false);
-    };
-
-    if (isServicesDropdownOpen) {
-      document.addEventListener("mousedown", handleClickOutside);
-      window.addEventListener("scroll", handleScroll, { passive: true });
-    }
+    document.addEventListener("mousedown", handleClickOutside);
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    document.addEventListener("keydown", handleKeyDown);
 
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
       window.removeEventListener("scroll", handleScroll);
+      document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [isServicesDropdownOpen]);
+  }, [isOpen]);
 
-  useEffect(() => {
-    return () => {
-      clearCloseTimeout();
-    };
-  }, []);
+  useEffect(() => () => clearCloseTimeout(), []);
 
-  const isActive = () => {
-    return currentPath === "/services" || currentPath.startsWith("/services/");
-  };
-
-  const active = isActive();
+  const isServicesActive = pathname === "/services" || pathname.startsWith("/services/");
+  const triggerClassName = headerStyle
+    ? `flex flex-col items-center gap-[2px] whitespace-nowrap text-[clamp(14px,1.042vw,20px)] font-semibold leading-[1.4] transition-colors ${
+        isServicesActive ? "text-[#4C8C74]" : "text-[#B7B7B7] hover:text-white"
+      }`
+    : `flex flex-col items-center gap-1 whitespace-nowrap text-sm font-semibold leading-none transition-colors ${
+        isServicesActive
+          ? "text-[#4C8C74]"
+          : "text-white/60 hover:text-white"
+      }`;
 
   return (
     <div
-      className="relative flex flex-col items-center"
       ref={dropdownRef}
+      className="relative flex flex-col items-center"
       onMouseEnter={openDropdown}
       onMouseLeave={scheduleCloseDropdown}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+          scheduleCloseDropdown();
+        }
+      }}
     >
       <Link
+        ref={triggerRef}
         href="/services"
+        aria-haspopup="true"
+        aria-expanded={isOpen}
+        aria-controls={panelId}
+        aria-current={isServicesActive ? "page" : undefined}
         onFocus={openDropdown}
-        className={`text-sm font-semibold transition-colors whitespace-nowrap flex flex-col items-center gap-1 leading-none ${
-          active
-            ? "text-[#4C8C74]"
-            : "text-white opacity-50 hover:text-white hover:opacity-100"
-        }`}
+        className={triggerClassName}
       >
         <span>Services</span>
         <span
-          className={`mt-1 rounded-full w-2 h-2 ${
-            active ? "bg-[#4C8C74]" : "bg-transparent"
+          aria-hidden="true"
+          className={`mt-0 h-[7px] w-[7px] rounded-full transition-colors ${
+            isServicesActive ? "bg-[#4C8C74]" : "bg-transparent"
           }`}
         />
       </Link>
 
-      {/* Dropdown Panel */}
-      {isServicesDropdownOpen && (
+      {isOpen && (
         <div
+          id={panelId}
           data-services-dropdown
-          className="fixed -translate-y-12 sm:-translate-y-15 -translate-x-1/2 rounded-xl z-50 overflow-hidden"
+          aria-label="Services navigation"
+          className="fixed -translate-x-1/2 overflow-hidden rounded-xl z-[60]"
           style={{
-            top: "calc(5rem + 50px)",
-            left: "calc(50% - 20px)",
-            width: "1100px",
-            height: "390px",
+            top: "clamp(100px, 6.4vw, 124px)",
+            left: "50%",
+            width: "min(1100px, calc(100vw - 32px))",
+            height: "min(390px, calc(100vh - 140px))",
           }}
           onMouseEnter={openDropdown}
           onMouseLeave={scheduleCloseDropdown}
-          onClick={() => setIsServicesDropdownOpen(false)}
         >
-          {/* Background Image Layer */}
           <Image
             src="/drop_down_2_dark.webp"
             alt=""
             fill
-            sizes="1100px"
+            sizes="(min-width: 1132px) 1100px, calc(100vw - 32px)"
             className="absolute inset-0 object-fill"
           />
 
-          {/* Content Layer with Semi-transparent Overlay */}
-          <div
-            className="absolute inset-0 bg-black/20"
-          ></div>
+          <div className="absolute inset-0 bg-black/20" aria-hidden="true" />
 
-          {/* Content Container */}
           <div
             data-services-content
             className="relative columns-4 h-full overflow-y-auto p-6 md:p-4 text-white [column-gap:0px]"
           >
-            {DESKTOP_SERVICE_NAVIGATION.map((col, idx) => (
+            {DESKTOP_SERVICE_NAVIGATION.map((section, index) => (
               <div
-                key={idx}
-                className="service-col space-y-0.5 min-w-0 break-inside-avoid mb-7"
+                key={section.title.href}
+                className="service-col min-w-0 break-inside-avoid mb-7 space-y-0.5"
               >
-                {(col.title.label === "Web Design & Development" ||
-                  col.title.label === "Performance Marketing" ||
-                  col.title.label === "Logo Design & Branding" ||
-                  col.title.label === "Content Marketing") && (
-                  <div className="h-8" />
-                )}
+                {(section.title.label === "Web Design & Development" ||
+                  section.title.label === "Performance Marketing" ||
+                  section.title.label === "Logo Design & Branding" ||
+                  section.title.label === "Content Marketing") && <div className="h-8" />}
                 <Link
                   prefetch={false}
-                  className="font-light text-md md:text-md uppercase tracking-tight block leading-tight hover:text-green-400 transition-colors"
-                  href={col.title.href}
+                  onClick={closeDropdown}
+                  aria-current={
+                    pathname === section.title.href.replace(/\/$/, "") ||
+                    pathname.startsWith(section.title.href)
+                      ? "page"
+                      : undefined
+                  }
+                  className="block text-md md:text-md font-light uppercase tracking-tight leading-tight transition-colors hover:text-green-400"
+                  href={section.title.href}
                 >
-                  {col.title.label}
+                  {section.title.label}
                 </Link>
                 <ul className="space-y-0.5 text-md font-light text-[#AAAAAA]">
-                  {col.items.map((subItem, subIdx) => (
-                    <li key={subIdx}>
+                  {section.items.map((item) => (
+                    <li key={item.href}>
                       <Link
                         prefetch={false}
-                        href={subItem.href}
-                        className="hover:text-green-400 transition-colors text-sm text-[#AAAAAA]"
+                        onClick={closeDropdown}
+                        aria-current={
+                          pathname === item.href || pathname === `${item.href}/`
+                            ? "page"
+                            : undefined
+                        }
+                        href={item.href}
+                        className="text-sm text-[#AAAAAA] transition-colors hover:text-green-400"
                       >
-                        {subItem.label}
+                        {item.label}
                       </Link>
                     </li>
                   ))}

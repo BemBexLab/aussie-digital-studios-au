@@ -15,65 +15,66 @@ const Hero = ({ H }: HeroProps) => {
   const [isHeadingInView, setIsHeadingInView] = React.useState(false);
 
   React.useEffect(() => {
-    const el = headingRef.current;
-    if (!el) return;
-    const obs = new IntersectionObserver(
+    const element = headingRef.current;
+    if (!element) return;
+
+    const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
           setIsHeadingInView(true);
-          obs.disconnect();
+          observer.disconnect();
         }
       },
-      { threshold: 0.2 }
+      { threshold: 0.2 },
     );
-    obs.observe(el);
-    return () => obs.disconnect();
+
+    observer.observe(element);
+    return () => observer.disconnect();
   }, []);
 
   return (
     <>
-      {/* Mobile View */}
       <div className="md:hidden">
         <HeroMobile H={H} />
       </div>
 
-      {/* Desktop View */}
-      <div
-        className="hidden md:flex w-full h-[50vh] items-center justify-center relative overflow-hidden"
+      <section
+        className="relative hidden h-[100svh] min-h-[520px] w-full items-center justify-center overflow-hidden md:flex"
         data-hero-bg-about
+        aria-label={H}
       >
-      <Image
-        src="/About/About Hero BG.webp"
-        alt=""
-        fill
-        priority
-        sizes="100vw"
-        className="object-cover"
-      />
-      {/* Clouds Video Overlay */}
-      <DeferredCloudVideo
-        className="hero-video-overlay"
-        style={{ mixBlendMode: "overlay", filter: "brightness(1.3) contrast(1.1)" }}
-      />
+        <Image
+          src="/About/About Hero BG.webp"
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover"
+        />
+        <DeferredCloudVideo
+          className="hero-video-overlay"
+          style={{
+            mixBlendMode: "overlay",
+            filter: "brightness(1.3) contrast(1.1)",
+          }}
+        />
 
-      {/* Content Wrapper */}
-      <div ref={headingRef} className="flex flex-col items-center justify-end w-full relative z-10 px-4 pb-6">
-        {/* ThemeToggle: Stacked above text on small screens, top-right on medium+ */}
-        {/* <div className="self-end mb-3 md:mb-0 md:absolute md:top-3 md:right-4 lg:top-4 lg:right-6 -translate-y-10">
-          <ThemeToggle />
-        </div> */}
-
-        {/* Heading from props */}
-        <motion.h2
-          className="text-6xl md:text-7xl lg:text-[120px] font-medium text-white text-center leading-tight uppercase"
-          initial={{ opacity: 0, y: 10 }}
-          animate={isHeadingInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
-          transition={{ duration: 0.7 }}
+        <div
+          ref={headingRef}
+          className="absolute inset-0 z-10 flex translate-y-[3vh] items-center justify-center px-4 text-center"
         >
-          {H}
-        </motion.h2>
-      </div>
-    </div>
+          <motion.h1
+            className="max-w-[95vw] text-[clamp(72px,8vw,154px)] font-bold uppercase leading-[0.95] tracking-[-0.01em] text-white"
+            initial={{ opacity: 0, y: 10 }}
+            animate={
+              isHeadingInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }
+            }
+            transition={{ duration: 0.7 }}
+          >
+            {H}
+          </motion.h1>
+        </div>
+      </section>
     </>
   );
 };

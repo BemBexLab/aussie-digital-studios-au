@@ -1,71 +1,84 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "@/lib/motion";
-import Link from "next/link";
+
+const missionImages = [
+  {
+    src: "/About/Rectangle_44.webp",
+    alt: "A team collaborating around a laptop",
+    stagger: "translate-y-[32%]",
+  },
+  {
+    src: "/About/Rectangle_45.webp",
+    alt: "A designer reviewing work at a laptop",
+    stagger: "",
+  },
+  {
+    src: "/About/Rectangle_46.webp",
+    alt: "Colleagues discussing a project in an office",
+    stagger: "translate-y-[37%]",
+  },
+];
 
 const Mission = () => {
   const contentRef = useRef<HTMLDivElement | null>(null);
   const [isContentInView, setIsContentInView] = useState(false);
 
   useEffect(() => {
-    const el = contentRef.current;
-    if (!el) return;
-    const obs = new IntersectionObserver(
+    const element = contentRef.current;
+    if (!element) return;
+
+    const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsContentInView(true);
-          obs.unobserve(el);
-        }
+        if (!entry.isIntersecting) return;
+        setIsContentInView(true);
+        observer.unobserve(entry.target);
       },
       { threshold: 0.15 },
     );
-    obs.observe(el);
-    return () => obs.disconnect();
+
+    observer.observe(element);
+    return () => observer.disconnect();
   }, []);
 
   return (
-    <section className="overflow-hidden px-4 py-12 sm:px-6 md:py-14 lg:px-8 xl:py-16">
-      <div className="mx-auto flex w-full max-w-7xl flex-col items-center gap-10 lg:flex-row lg:items-center lg:justify-center lg:gap-12">
-        <div className="flex w-full flex-wrap justify-center gap-4 sm:gap-5 lg:w-auto lg:flex-nowrap lg:gap-6">
-          <div className="relative h-52 w-[9.5rem] sm:w-[10.5rem] md:h-64 md:w-[11rem] lg:h-72 lg:w-[12.5rem]">
-            <Image
-              src="/About/Rectangle_44.webp"
-              alt="Mission Image"
-              fill
-              sizes="(max-width: 767px) 152px, (max-width: 1023px) 176px, 200px"
-              className="rounded-[18px] object-cover"
-            />
-          </div>
-
-          <div className="relative h-52 w-[9.5rem] drop-shadow-2xl sm:w-[10.5rem] md:h-64 md:w-[11rem] lg:h-72 lg:w-[12.5rem] lg:-translate-y-10">
-            <Image
-              src="/About/Rectangle_45.webp"
-              alt="Mission Image"
-              fill
-              sizes="(max-width: 767px) 152px, (max-width: 1023px) 176px, 200px"
-              className="rounded-[18px] object-cover"
-            />
-          </div>
-
-          <div className="relative h-52 w-[9.5rem] sm:w-[10.5rem] md:h-64 md:w-[11rem] lg:h-72 lg:w-[12.5rem]">
-            <Image
-              src="/About/Rectangle_46.webp"
-              alt="Mission Image"
-              fill
-              sizes="(max-width: 767px) 152px, (max-width: 1023px) 176px, 200px"
-              className="rounded-[18px] object-cover"
-            />
+    <section
+      aria-labelledby="our-mission-heading"
+      className="w-full overflow-hidden px-[5%] py-[clamp(48px,3.55vw,68px)]"
+      style={{
+        background:
+          "radial-gradient(54% 92% at 100% 90%, rgba(30, 78, 63, .12), transparent 76%), #111111",
+      }}
+    >
+      <div className="mx-auto grid w-full max-w-[1720px] grid-cols-1 items-center gap-10 lg:grid-cols-[1.5fr_1fr] lg:gap-[8.4%]">
+        <div className="relative mx-auto aspect-[1.95/1] w-full max-w-[980px] lg:mx-0">
+          <div className="grid h-full grid-cols-3 gap-[3.5%]">
+            {missionImages.map((image) => (
+              <div
+                key={image.src}
+                className={`relative aspect-[0.83/1] w-full overflow-hidden rounded-[clamp(12px,1.04vw,20px)] ${image.stagger}`}
+              >
+                <Image
+                  src={image.src}
+                  alt={image.alt}
+                  fill
+                  sizes="(max-width: 1023px) 28vw, 17vw"
+                  className="object-cover"
+                />
+              </div>
+            ))}
           </div>
         </div>
 
         <div
           ref={contentRef}
-          className="flex w-full max-w-[42rem] flex-col justify-center px-2 text-center md:px-4 lg:w-[34rem] lg:max-w-none lg:px-0 lg:text-left"
+          className="flex min-w-0 flex-col justify-center text-center lg:text-left"
         >
           <motion.h2
-            className="mb-5 text-3xl font-bold md:text-4xl"
+            id="our-mission-heading"
+            className="text-[clamp(32px,2.5vw,48px)] font-semibold leading-[1.2] text-[#F4F7F5]"
             initial={{ opacity: 0, y: 10 }}
             animate={isContentInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
             transition={{ duration: 0.6 }}
@@ -73,7 +86,7 @@ const Mission = () => {
             Our Mission
           </motion.h2>
           <motion.p
-            className="font-normal leading-relaxed text-[#AAAAAA] md:text-base"
+            className="mt-[clamp(12px,0.8vw,16px)] max-w-[650px] text-[clamp(16px,1vw,19px)] leading-[1.5] text-[#AAAAAA]"
             data-text-sm-light
             initial={{ opacity: 0, y: 8 }}
             animate={isContentInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }}
@@ -84,43 +97,6 @@ const Mission = () => {
             SEO, content strategy, and performance marketing, and much more, to
             build strong, recognizable brands.
           </motion.p>
-          <div className="mt-5 flex justify-center lg:justify-start">
-            <Link href="/services">
-              <button className="group mt-2 inline-flex h-[45px] w-full max-w-[320px] items-center justify-center rounded-full bg-teal-500 px-4 text-sm text-white transition-all hover:bg-blue-400 sm:w-[195px]">
-                <span>See all Services</span>
-                <span className="relative ml-3 flex h-6 w-6 items-center justify-center">
-                  <span
-                    className="absolute inset-0 rounded-full bg-black"
-                    aria-hidden="true"
-                  ></span>
-                  <svg
-                    className="button-arrow-svg relative z-10 h-4 w-4 transition-transform duration-300 group-hover:rotate-45"
-                    viewBox="0 0 24 24"
-                    xmlns="http://www.w3.org/2000/svg"
-                    aria-hidden="true"
-                    role="img"
-                  >
-                    <path
-                      d="M7 17 L17 7"
-                      stroke="#fff"
-                      strokeWidth="1.8"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      fill="none"
-                    />
-                    <path
-                      d="M11 7 H17 V13"
-                      stroke="#fff"
-                      strokeWidth="1.8"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      fill="none"
-                    />
-                  </svg>
-                </span>
-              </button>
-            </Link>
-          </div>
         </div>
       </div>
     </section>

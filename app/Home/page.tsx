@@ -20,9 +20,12 @@ const AboutUs = dynamic(() => import("./components/AboutUs"), {
 const Services = dynamic(() => import("./components/Services"), {
   loading: () => <SectionFallback heightClassName="min-h-72" />,
 });
-const PortfolioSection = dynamic(() => import("./components/PortfolioSection"), {
-  loading: () => <SectionFallback heightClassName="min-h-96" />,
-});
+const PortfolioSection = dynamic(
+  () => import("./components/PortfolioSection"),
+  {
+    loading: () => <SectionFallback heightClassName="min-h-96" />,
+  },
+);
 const WhyChooseUs = dynamic(() => import("./components/WhyChooseUs"), {
   loading: () => <SectionFallback heightClassName="min-h-72" />,
 });
@@ -35,11 +38,11 @@ const PricingPlan = dynamic(() => import("./components/PricingPlan"), {
 const CustomPlan = dynamic(() => import("./components/CustomPlan"), {
   loading: () => <SectionFallback heightClassName="min-h-72" />,
 });
-const Testimonials = dynamic(() =>
-  import("./components/Testimonials").then((mod) => mod.Testimonials),
+const Testimonials = dynamic(
+  () => import("./components/Testimonials").then((mod) => mod.Testimonials),
   {
     loading: () => <SectionFallback heightClassName="min-h-80" />,
-  }
+  },
 );
 const ContactUs = dynamic(() => import("./components/ContactUs"), {
   loading: () => <SectionFallback heightClassName="min-h-72" />,
@@ -71,7 +74,42 @@ const HomePage = () => {
         <HowWeWork />
       </LazySection>
       <LazySection heightClassName="min-h-72">
-        <WhyUs />
+        <WhyUs
+          eyebrow="WHY US"
+          heading="Why businesses stay with us"
+          image={{
+            src: "/Home/Rectangle_33.webp",
+            alt: "Laptop displaying a website design",
+          }}
+          reasonIconSrc="/Group%2025.svg"
+          initialActiveReasonId="local-australian-team"
+          reasons={[
+            {
+              id: "local-australian-team",
+              title: "Local Australian team",
+              description:
+                "You work with people in your timezone who understand Australian customers and search behaviour.",
+            },
+            {
+              id: "honest-reporting",
+              title: "Honest reporting",
+              description:
+                "Clear updates show what is working, what we are improving and where your investment goes.",
+            },
+            {
+              id: "no-lock-in-contracts",
+              title: "No lock-in contracts",
+              description:
+                "Stay because the work is delivering value, with straightforward terms and no long-term lock-in.",
+            },
+            {
+              id: "support-after-launch",
+              title: "Support after launch",
+              description:
+                "We stay available after launch to answer questions, make improvements and keep things running smoothly.",
+            },
+          ]}
+        />
       </LazySection>
       <LazySection heightClassName="min-h-72">
         <IndustriesWeServe />

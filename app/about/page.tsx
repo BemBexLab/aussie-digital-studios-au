@@ -5,6 +5,10 @@ import Hero from "@/components/Hero";
 import SectionFallback from "@/components/SectionFallback";
 import LazySection from "@/components/LazySection";
 import { buildMetadata } from "@/lib/seo";
+import OurJourney from "@/components/OurJourney";
+import WhyUs from "@/components/WhyUs";
+import FAQs from "@/components/FAQs";
+import LetsWorkTogether from "@/components/LetsWorkTogether";
 
 export const metadata: Metadata = buildMetadata({
   title: "About Us",
@@ -31,22 +35,50 @@ const AboutPage = () => {
     <div className="overflow-x-hidden">
       <Hero H="ABOUT US" />
       <About />
+      <OurJourney />
       <Values />
-      {/* <div className="relative">
-        <Image
-          src="/Geometric_Shape_Silver.webp"
-          alt="Decorative Image"
-          width={150}
-          height={150}
-          className="left-50 -bottom-17 right-3 md:block absolute z-10"
-        />
-      </div> */}
-      <LazySection heightClassName="min-h-72">
-        <BrandLevelUp />
-      </LazySection>
+      <WhyUs
+        eyebrow="Our Approach"
+        heading="How we turn strategy into growth"
+        description="The same four steps guide every website, campaign and brand we build, whatever your size or industry."
+        image={{
+          src: "/Home/Rectangle_33.webp",
+          alt: "Laptop displaying a website design",
+        }}
+        reasonIconSrc="/Group%2025.svg"
+        initialActiveReasonId="local-australian-team"
+        reasons={[
+          {
+            id: "local-australian-team",
+            title: "Local Australian team",
+            description:
+              "You work with people in your timezone who understand Australian customers and search behaviour.",
+          },
+          {
+            id: "honest-reporting",
+            title: "Honest reporting",
+            description:
+              "Clear updates show what is working, what we are improving and where your investment goes.",
+          },
+          {
+            id: "no-lock-in-contracts",
+            title: "No lock-in contracts",
+            description:
+              "Stay because the work is delivering value, with straightforward terms and no long-term lock-in.",
+          },
+          {
+            id: "support-after-launch",
+            title: "Support after launch",
+            description:
+              "We stay available after launch to answer questions, make improvements and keep things running smoothly.",
+          },
+        ]}
+      />
+      <LetsWorkTogether />
       <LazySection heightClassName="min-h-72">
         <Mission />
       </LazySection>
+      <FAQs />
     </div>
   );
 };
