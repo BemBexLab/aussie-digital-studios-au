@@ -649,7 +649,7 @@ const PricingPlan = () => {
       aria-labelledby="pricing-plan-heading"
       className="relative w-full overflow-hidden pt-8 pb-6 text-white md:pt-[34px] md:pb-[clamp(36px,2.7vw,52px)] 2xl:pt-[74px]"
       style={{
-        background: "var(--background)",
+        background: "var(--pricing-section-background, var(--background))",
       }}
     >
       <div className="mx-auto w-[91%] max-w-[1720px] translate-x-0 md:translate-x-[6px] 2xl:translate-x-[2px]">

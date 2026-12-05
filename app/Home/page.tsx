@@ -1,8 +1,9 @@
 import React from "react";
+import styles from "./backgrounds.module.css";
 import dynamic from "next/dynamic";
 import SectionFallback from "@/components/SectionFallback";
 import LazySection from "@/components/LazySection";
-import HomeHeroV2 from "@/components/HomeHeroV2";
+import Hero from "./components/Hero";
 import OurDigitalServices from "@/components/OurDigitalServices";
 import HowWeWork from "@/components/HowWeWork";
 import WhyUs from "@/components/WhyUs";
@@ -51,9 +52,11 @@ const ContactUs = dynamic(() => import("./components/ContactUs"), {
 const HomePage = () => {
   return (
     <div className="overflow-hidden relative">
-      <HomeHeroV2 />
-      <LogoSlider />
-      <AboutUs />
+      <Hero />
+      <div className="bg-[#101010] bg-[radial-gradient(ellipse_48%_105%_at_3%_100%,rgba(133,96,23,0.16),transparent),radial-gradient(ellipse_48%_100%_at_80%_100%,rgba(64,113,94,0.19),transparent)] [.light_&]:bg-white [.light_&]:bg-none">
+        <LogoSlider />
+        <AboutUs />
+      </div>
       <LazySection heightClassName="min-h-72">
         <Services />
       </LazySection>
@@ -123,21 +126,23 @@ const HomePage = () => {
       <LazySection heightClassName="min-h-72">
         <BrandLevelUp />
       </LazySection>
-      <LazySection heightClassName="min-h-96">
-        <PricingPlan />
-      </LazySection>
-      <LazySection heightClassName="min-h-72">
-        <CustomPlan />
-      </LazySection>
-      <LazySection heightClassName="min-h-80">
-        <Testimonials />
-      </LazySection>
-      <LazySection heightClassName="min-h-72">
-        <FAQs />
-      </LazySection>
-      <LazySection heightClassName="min-h-72">
-        <ContactUs />
-      </LazySection>
+      <div className={styles.lowerSections}>
+        <LazySection heightClassName="min-h-96">
+          <PricingPlan />
+        </LazySection>
+        <LazySection heightClassName="min-h-72">
+          <CustomPlan />
+        </LazySection>
+        <LazySection heightClassName="min-h-80">
+          <Testimonials />
+        </LazySection>
+        <LazySection heightClassName="min-h-72">
+          <FAQs />
+        </LazySection>
+        <LazySection heightClassName="min-h-72">
+          <ContactUs />
+        </LazySection>
+      </div>
     </div>
   );
 };

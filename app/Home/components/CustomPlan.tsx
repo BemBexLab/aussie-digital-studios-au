@@ -127,14 +127,15 @@ const CustomPlan = ({ data }: CustomPlanProps) => {
             <div className="mt-[clamp(20px,2.5vw,48px)] flex flex-wrap items-center justify-between gap-4">
               <a
                 href="/contact"
-                className="group inline-flex min-h-[clamp(42px,2.6vw,50px)] w-fit max-w-full items-center justify-between gap-[clamp(10px,0.9vw,17px)] rounded-full bg-[#4C8C74] pl-[clamp(18px,1.46vw,28px)] pr-2 text-[clamp(12px,0.84vw,16px)] font-normal text-white transition-colors duration-200 hover:bg-[#3E75A6]"
+                className="group inline-flex min-h-[50px] w-fit max-w-full items-center gap-4 rounded-full bg-[#4C8C74] py-[7px] pl-[27px] pr-[7px] text-base font-normal leading-tight text-white transition-colors duration-200 hover:bg-[#3E75A6]"
               >
-                <span className="max-w-[28rem] whitespace-nowrap">
+                <span className="min-w-0 max-w-[28rem]">
                   {data?.buttonText || defaultButtonText}
                 </span>
-                <span className="flex h-[clamp(32px,2.35vw,45px)] w-[clamp(32px,2.35vw,45px)] shrink-0 items-center justify-center rounded-full bg-black text-white">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-black text-white">
                   <FiArrowUpRight
-                    className="h-[58%] w-[58%] transition-transform duration-300 group-hover:rotate-45"
+                    strokeWidth={1.5}
+                    className="size-4 transition-transform duration-300 group-hover:rotate-45"
                     aria-hidden="true"
                   />
                 </span>

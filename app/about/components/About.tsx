@@ -97,7 +97,7 @@ const About = () => {
 
   return (
     <section
-      className="relative w-full px-[5%] pb-14 pt-[clamp(56px,4.2vw,80px)] 2xl:pb-36"
+      className="relative w-full px-[5%] pb-[clamp(16px,1.25vw,24px)] pt-[clamp(56px,4.2vw,80px)]"
       style={{ background: "var(--background)" }}
     >
       <div className="mx-auto max-w-[1720px]">

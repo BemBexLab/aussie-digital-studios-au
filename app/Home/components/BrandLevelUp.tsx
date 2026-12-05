@@ -64,12 +64,13 @@ export default function BrandLevelUp() {
             <button
               type="button"
               onClick={() => router.push("/contact")}
-              className="group mt-10 inline-flex h-[61px] w-[287px] max-w-full items-center justify-between rounded-full bg-[#4C8C74] pl-8 pr-[1px] text-[clamp(16px,1.05vw,20px)] font-normal text-[#EAF1ED] transition-colors duration-300 hover:bg-[#3F7FA0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#151515] lg:mt-[clamp(30px,1.88vw,36px)] lg:translate-x-[2px] lg:-translate-y-[2px]"
+              className="group mt-10 inline-flex h-[62px] w-[287px] max-w-full items-center justify-between rounded-full bg-[#4C8C74] pl-[33px] pr-[9px] text-[20px] font-normal text-[#EAF1ED] transition-colors duration-300 hover:bg-[#3F7FA0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#151515] lg:mt-[clamp(30px,1.88vw,36px)] lg:translate-x-[2px] lg:-translate-y-[2px]"
             >
               <span>Book a Strategy Call</span>
-              <span className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-full bg-black text-white">
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[#080F0C] text-white">
                 <FiArrowUpRight
-                  className="h-6 w-6 transition-transform duration-300 group-hover:rotate-45"
+                  strokeWidth={1.5}
+                  className="size-5 transition-transform duration-300 group-hover:rotate-45"
                   aria-hidden="true"
                 />
               </span>

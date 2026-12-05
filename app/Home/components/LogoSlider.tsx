@@ -1,38 +1,46 @@
-import Image from "next/image";
-import React from "react";
+﻿import Image from "next/image";
 
-const LogoSlider = () => {
-  const logos = [
-    "/Home/trustpilot.webp",
-    "/Home/zoominfo.webp",
-    "/Home/clutch.webp",
-    "/Home/hashnode.webp",
-    "/Home/designrush.webp",
-    "/Home/s.webp",
-  ];
+const logos = [
+  { file: "trustpilot", name: "Trustpilot" },
+  { file: "zoominfo", name: "ZoomInfo" },
+  { file: "clutch", name: "Clutch" },
+  { file: "hashnode", name: "Hashnode" },
+  { file: "designrush", name: "DesignRush" },
+  { file: "s", name: "S" },
+];
 
+export default function LogoSlider() {
   return (
-    <div className="">
-      <div className="h-[123px] w-full flex items-center overflow-hidden">
-        <div className="flex gap-8 animate-scroll">
-          {[...logos, ...logos, ...logos].map((logo, index) => (
-            <div
-              key={index}
-              className="flex h-16 w-[150px] shrink-0 items-center justify-center pointer-events-none sm:h-[50px] sm:w-[100px] md:h-16 md:w-[150px]"
+    <section
+      aria-label="Featured platforms"
+      className="overflow-hidden"
+    >
+      <div className="flex h-[clamp(5rem,7.9vw,9.5rem)] items-center [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
+        <div
+          className="animate-scroll flex w-max shrink-0 opacity-45 grayscale motion-reduce:animate-none"
+          style={{ animationDuration: "32s" }}
+        >
+          {[0, 1, 2].map((copy) => (
+            <ul
+              key={copy}
+              aria-hidden={copy > 0 || undefined}
+              className="flex shrink-0 items-center gap-[clamp(2rem,4.17vw,5rem)] pr-[clamp(2rem,4.17vw,5rem)]"
             >
-              <Image
-                width={150}
-                height={50}
-                src={logo}
-                alt="logo"
-                className="max-w-full max-h-full object-contain"
-              />
-            </div>
+              {logos.map(({ file, name }) => (
+                <li key={file} className="w-[clamp(7rem,10.65vw,12.75rem)]">
+                  <Image
+                    src={`/Home/${file}.webp`}
+                    alt={copy === 0 ? name : ""}
+                    width={204}
+                    height={80}
+                    className="block h-auto w-full"
+                  />
+                </li>
+              ))}
+            </ul>
           ))}
         </div>
       </div>
-    </div>
+    </section>
   );
-};
-
-export default LogoSlider;
+}

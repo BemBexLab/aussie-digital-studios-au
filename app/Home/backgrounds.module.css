@@ -1,0 +1,14 @@
+:global(html:not(.light)) .lowerSections {
+  display: flow-root;
+  --pricing-section-background: transparent;
+  background:
+    radial-gradient(ellipse 46% 13% at 4% 0%, rgb(76 140 116 / 13%), transparent),
+    radial-gradient(ellipse 56% 20% at 6% 27%, rgb(145 102 32 / 15%), transparent),
+    radial-gradient(ellipse 54% 16% at 96% 53%, rgb(76 140 116 / 30%), transparent),
+    radial-gradient(ellipse 46% 12% at 77% 100%, rgb(145 102 32 / 12%), transparent),
+    #111;
+}
+
+:global(html:not(.light)) .lowerSections > div > section {
+  background: transparent;
+}
