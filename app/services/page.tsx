@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
-import React from "react";
-import dynamic from "next/dynamic";
-import Hero from "./components/Hero";
-import { services } from "./[slug]/data";
-import SectionFallback from "@/components/SectionFallback";
-import LazySection from "@/components/LazySection";
 import { buildMetadata } from "@/lib/seo";
+import MainServices from "./components/MainServices";
+import ServicesHero from "./components/ServicesHero";
+import ServicesJourney from "./components/ServicesJourney";
+import SearchExplainer from "./components/SearchExplainer";
+import ServicesProcess from "./components/ServicesProcess";
+import ServicesFaq from "./components/ServicesFaq";
+import ServicesCta from "./components/ServicesCta";
+import ServicesPageLayout from "./components/ServicesSiteChrome";
+import styles from "./services.module.css";
 
 export const metadata: Metadata = buildMetadata({
   title: "Services",
@@ -14,60 +17,27 @@ export const metadata: Metadata = buildMetadata({
   path: "/services",
 });
 
-const WhyChoose = dynamic(() => import("./components/WhyChoose"), {
-  loading: () => <SectionFallback heightClassName="min-h-72" />,
-});
-const Testimonials = dynamic(
-  () => import("../Home/components/Testimonials").then((mod) => mod.Testimonials),
-  {
-    loading: () => <SectionFallback heightClassName="min-h-80" />,
-  }
-);
-const CustomPlan = dynamic(() => import("../Home/components/CustomPlan"), {
-  loading: () => <SectionFallback heightClassName="min-h-72" />,
-});
-const ContactUs = dynamic(() => import("./components/ContactUs"), {
-  loading: () => <SectionFallback heightClassName="min-h-72" />,
-});
-const MainServices = dynamic(() => import("./components/MainServices"), {
-  loading: () => <SectionFallback heightClassName="min-h-96" />,
-});
-
-const servicesCustomPlanData = {
-  rightContent: (
-    <>
-      <h3 className="text-2xl text-white mt-3">What&apos;s Typically Included</h3>
-      <p className="mt-2">Depending on what we agree on, your project might include:</p>
-      <ul className="list-disc list-inside mt-2 space-y-1">
-        <li>Custom logo design, primary mark plus variations</li>
-        <li>Full colour palette and typography system</li>
-        <li>Brand guide or complete playbook</li>
-        <li>Business card and stationery design</li>
-        <li>Social media profile branding</li>
-        <li>Motion graphics and brand animations</li>
-        <li>All source files and full IP ownership</li>
-      </ul>
-    </>
-  ),
-};
-
-const ServicePage = () => {
+export default function ServicesPage() {
   return (
-    <section className="overflow-x-hidden">
-      <Hero H="Our Services" />
-      <WhyChoose data={services[0]?.whyChooseData} />
+    <ServicesPageLayout isOverview>
+      <ServicesHero
+        title="Digital marketing services that bring Australian businesses more customers"
+        description="Websites, SEO, paid ads, branding, social media and content from one team in Kariong, NSW, built for Google and AI search."
+        quickAnswer={(
+          <>
+            <span className={styles.answerLead}>Aussie Digital Studios is a</span>{" "}
+            digital marketing agency in Kariong, NSW. We provide web design, SEO, AEO and GEO, performance marketing, branding, social media and content marketing for businesses across Australia.
+          </>
+        )}
+        primaryAction={{ href: "#our-services", label: "Explore services" }}
+        secondaryAction={{ href: "/contact", label: "Schedule a strategy call" }}
+      />
       <MainServices />
-      <LazySection heightClassName="min-h-72">
-        <CustomPlan data={servicesCustomPlanData} />
-      </LazySection>
-      <LazySection heightClassName="min-h-80">
-        <Testimonials />
-      </LazySection>
-      <LazySection heightClassName="min-h-72">
-        <ContactUs data={services[0]?.contactData} />
-      </LazySection>
-    </section>
+      <ServicesJourney />
+      <SearchExplainer />
+      <ServicesProcess />
+      <ServicesFaq />
+      <ServicesCta />
+    </ServicesPageLayout>
   );
-};
-
-export default ServicePage;
+}

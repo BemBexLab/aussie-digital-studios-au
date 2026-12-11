@@ -1,0 +1,282 @@
+.page main > section[id] {
+  scroll-margin-top: 24px;
+}
+
+.page [aria-labelledby="services-title"] aside {
+  padding-bottom: 16px;
+}
+
+.page [aria-labelledby="services-title"] a[href="#whats-included"] {
+  width: min(202px, 100%);
+  border-width: 2px;
+}
+
+.desktopBreak {
+  display: none;
+}
+
+.sectionNav {
+  margin-top: 74px;
+  border-block: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 20px;
+}
+
+.sectionNav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 clamp(18px, 4.7vw, 72px);
+}
+
+.sectionNav a {
+  display: inline-block;
+  padding-block: 11px 13px;
+}
+
+.sectionNav a:hover {
+  color: #fff;
+}
+
+.offerings {
+  margin-top: 12px;
+}
+
+.cards {
+  margin-top: 50px;
+}
+
+.page .cards article {
+  min-height: 280px;
+  padding-bottom: 34px;
+}
+
+.cards article h3 {
+  max-width: 270px;
+}
+
+.cards article > p:first-of-type {
+  max-width: 265px;
+  margin-bottom: 11px;
+}
+
+.cards article:nth-child(1) > p:first-of-type {
+  max-width: 276px;
+}
+
+.cards article:nth-child(3) > p:first-of-type {
+  max-width: 240px;
+}
+
+.cards article:nth-child(5) > p:first-of-type {
+  max-width: 246px;
+}
+
+.page .bestFor {
+  padding-top: 18px;
+  color: var(--accent);
+}
+
+.business {
+  margin-top: 42px;
+}
+
+.businessTypes {
+  margin-top: 40px;
+}
+
+.businessTypes h3 {
+  max-width: 275px;
+  min-height: 56px;
+  color: var(--accent);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 28px;
+}
+
+.businessTypes p {
+  max-width: 275px;
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.page .aiSearch {
+  margin-top: 36px;
+}
+
+.page .aiSearch h2 {
+  max-width: 365px;
+}
+
+.page .aiCopy {
+  max-width: 475px;
+}
+
+.checklist {
+  display: grid;
+  color: var(--muted);
+  font-size: 17px;
+  line-height: 26px;
+  list-style: none;
+}
+
+.checklist li {
+  position: relative;
+  padding-left: 30px;
+}
+
+.checklist li::before {
+  position: absolute;
+  top: 3px;
+  left: 4px;
+  width: 9px;
+  height: 16px;
+  border-right: 3px solid var(--accent);
+  border-bottom: 3px solid var(--accent);
+  border-radius: 2px;
+  content: "";
+  transform: rotate(40deg);
+}
+
+.aiChecklist {
+  row-gap: 12px;
+  margin-top: 22px;
+}
+
+.page .process {
+  margin-top: 42px;
+}
+
+.process ol {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  column-gap: 20px;
+  margin-top: 50px;
+}
+
+.process li > p:last-child {
+  max-width: 162px;
+}
+
+.deliverables {
+  margin-top: 96px;
+}
+
+.deliverablesList {
+  max-width: 1000px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  row-gap: 18px;
+  margin-top: 40px;
+}
+
+.page .timeline {
+  margin-top: 58px;
+}
+
+.page .timeline h2 {
+  max-width: 390px;
+}
+
+.page .timelineCopy {
+  max-width: 445px;
+}
+
+.related {
+  margin-top: 52px;
+}
+
+.relatedLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 40px;
+  list-style: none;
+}
+
+.relatedLinks a {
+  min-height: 48px;
+  padding-inline: 40px;
+  border-color: var(--border);
+  background: #222;
+  font-weight: 400;
+}
+
+.relatedLinks a:hover {
+  border-color: var(--accent);
+}
+
+.page [id="faq"] details > p {
+  max-width: 730px;
+}
+
+.page .cta > div {
+  align-self: flex-start;
+  padding-top: 8px;
+}
+
+.page .cta p {
+  margin-top: 24px;
+}
+
+@media (min-width: 1200px) {
+  .desktopBreak {
+    display: initial;
+  }
+}
+
+@media (max-width: 850px) {
+  .sectionNav {
+    margin-top: 52px;
+  }
+
+  .cards,
+  .process ol {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .deliverables {
+    margin-top: 64px;
+  }
+}
+
+@media (max-width: 600px) {
+  .cards,
+  .deliverablesList {
+    grid-template-columns: 1fr;
+  }
+
+  .cards,
+  .businessTypes,
+  .process ol,
+  .deliverablesList,
+  .relatedLinks {
+    margin-top: 24px;
+  }
+
+  .page .cards article {
+    min-height: auto;
+    padding-bottom: 20px;
+  }
+
+  .businessTypes h3 {
+    min-height: auto;
+  }
+
+  .businessTypes p {
+    margin-top: 6px;
+  }
+
+  .deliverables,
+  .page .timeline {
+    margin-top: 52px;
+  }
+
+  .relatedLinks a {
+    padding-inline: 24px;
+  }
+
+  .page .cta > div {
+    padding-top: 0;
+  }
+}

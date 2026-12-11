@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
+import { usePathname } from "next/navigation";
 import { FiX } from "react-icons/fi";
 import { sendContactEmail } from "@/lib/emailService";
 
@@ -24,7 +25,9 @@ const initialForm: PopupForm = {
 };
 
 const VisitPopup = () => {
+  const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(true);
+  const showPopup = isOpen && pathname !== "/services" && pathname !== "/services/seo-services";
   const [form, setForm] = useState(initialForm);
   const [isSending, setIsSending] = useState(false);
   const [status, setStatus] = useState<{ type: "success" | "error"; message: string } | null>(null);
@@ -32,7 +35,7 @@ const VisitPopup = () => {
   const nameRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!showPopup) return;
 
     const previouslyFocused = document.activeElement as HTMLElement | null;
     const previousOverflow = document.body.style.overflow;
@@ -71,7 +74,7 @@ const VisitPopup = () => {
       document.removeEventListener("keydown", handleKeyDown);
       previouslyFocused?.focus?.();
     };
-  }, [isOpen]);
+  }, [showPopup]);
 
   const handleChange = (
     event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>,
@@ -115,7 +118,7 @@ const VisitPopup = () => {
     }
   };
 
-  if (!isOpen) return null;
+  if (!showPopup) return null;
 
   const inputClassName =
     "h-[48px] min-w-0 rounded-[11px] border border-[#c9c9c9] bg-white px-4 text-[15px] text-[#1b2332] outline-none transition placeholder:text-[#929aaa] focus:border-[#4C8C74] focus:ring-2 focus:ring-[#4C8C74]/15 disabled:opacity-60";

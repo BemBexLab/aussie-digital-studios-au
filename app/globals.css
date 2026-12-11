@@ -134,7 +134,7 @@ html, body, #__next {
   height: 100%;
 }
 
-body:has([data-country-restricted]) [data-site-chrome] {
+body:has(:is([data-country-restricted], [data-services-overview])) [data-site-chrome] {
   display: none;
 }
 
