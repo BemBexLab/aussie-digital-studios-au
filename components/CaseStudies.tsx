@@ -1,15 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { FiArrowUpRight } from "react-icons/fi";
+import { blogPosts } from "@/app/blogs/data";
 
-const caseStudies = [
-  { id: 1 },
-  { id: 2 },
-  { id: 3 },
-];
-
-const description =
-  "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s,";
+const recentPosts = blogPosts.slice(0, 3);
 
 export default function CaseStudies() {
   return (
@@ -35,15 +29,15 @@ export default function CaseStudies() {
         </header>
 
         <div className="grid grid-cols-1 gap-[clamp(10px,1.04vw,20px)] min-[640px]:grid-cols-2 min-[900px]:grid-cols-3">
-          {caseStudies.map((study) => (
+          {recentPosts.map((post) => (
             <article
-              key={study.id}
+              key={post.subblog[0].slug}
               className="flex aspect-[0.91/1] min-w-0 flex-col rounded-[clamp(10px,1.04vw,20px)] bg-[#1F1F1F] bg-[url('/Home/card_dark.svg')] bg-cover bg-center bg-no-repeat p-[clamp(12px,1.25vw,24px)]"
             >
               <div className="relative aspect-[1.58/1] w-full shrink-0 overflow-hidden rounded-[clamp(6px,0.625vw,12px)] bg-black">
                 <Image
-                  src="/368ed8c68684ca521926b7f37d0c46cfe1b98fde.png"
-                  alt="A developer working at multiple computer screens"
+                  src={post.image}
+                  alt={post.title}
                   fill
                   sizes="(max-width: 639px) 90vw, (max-width: 899px) 43vw, (max-width: 1912px) 28.3vw, 540px"
                   className="object-cover"
@@ -51,19 +45,19 @@ export default function CaseStudies() {
               </div>
 
               <p className="mt-[clamp(14px,1.8vw,34px)] text-[clamp(9px,0.83vw,16px)] font-medium leading-[1.2] text-[#4C8C74]">
-                Development
+                {post.category}
               </p>
 
               <h3 className="mt-[clamp(4px,0.625vw,12px)] text-[clamp(12px,1.25vw,24px)] font-medium leading-[1.2] text-[#FFB900]">
-                Lorem Ipsum is simply dummy
+                {post.title}
               </h3>
 
-              <p className="mt-[clamp(6px,0.625vw,12px)] text-[clamp(10px,1.04vw,20px)] leading-[1.4] text-[#AAAAAA]">
-                {description}
+              <p className="mt-[clamp(6px,0.625vw,12px)] line-clamp-3 text-[clamp(10px,1.04vw,20px)] leading-[1.4] text-[#AAAAAA]">
+                {post.description}
               </p>
 
               <Link
-                href="/portfolio"
+                href={`/blogs/${post.subblog[0].slug}`}
                 className="mt-auto inline-flex w-fit items-center gap-[clamp(6px,0.625vw,12px)] pt-3 text-[clamp(10px,0.94vw,18px)] leading-none text-[#AAAAAA] transition-colors hover:text-white"
               >
                 <span className="flex h-[clamp(20px,1.875vw,36px)] w-[clamp(20px,1.875vw,36px)] shrink-0 items-center justify-center rounded-full border border-[#4C8C74] text-[#4C8C74]">

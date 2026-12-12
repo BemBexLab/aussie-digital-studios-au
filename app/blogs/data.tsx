@@ -1,3 +1,4 @@
+// Add new posts at the top so the blog index and homepage show the latest first.
 export const blogPosts = [
   {
     image:
